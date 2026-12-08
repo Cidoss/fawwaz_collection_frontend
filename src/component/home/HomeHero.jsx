@@ -25,7 +25,6 @@ export default function HomeHero() {
             jahitan terbaik untuk acara spesial maupun harian.
           </p>
 
-          {/* Pill CTA Buttons */}
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <button
               type="button"

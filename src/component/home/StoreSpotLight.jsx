@@ -6,10 +6,10 @@ export default function StoreSpotlight() {
   return (
     <section className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] pt-10 pb-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        {/* Store Image */}
+        {/* foto toko */}
         <div className="lg:col-span-6 relative rounded-[28px] overflow-hidden bg-bg-surface aspect-[16/11]">
           <img
-            src="/images/store-interior.jpg"
+            src="/images/store-interior.webp"
             alt="Suasana Gerai Fawwaz Collection Thamrin City"
             className="w-full h-full object-cover"
           />
@@ -18,7 +18,6 @@ export default function StoreSpotlight() {
           </span>
         </div>
 
-        {/* Store Copy */}
         <div className="lg:col-span-6 space-y-5 lg:pl-6">
           <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-primary">
             DARI TOKO KAMI, UNTUK ANDA
