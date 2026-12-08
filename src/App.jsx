@@ -1,122 +1,72 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { INITIAL_CATALOG } from './data/catalog';
+import HeaderNavbar from './components/layout/HeaderNavbar';
+import Footer from './components/layout/Footer';
+import HomeHero from './components/home/HomeHero';
+import TrustBar from './components/home/TrustBar';
+import CategoryTiles from './components/home/CategoryTiles';
+import StoreSpotlight from './components/home/StoreSpotlight';
+import ProductGrid from './components/product/ProductGrid';
+import AddProductForm from './components/product/AddProductForm';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [catalog, setCatalog] = useState(INITIAL_CATALOG);
+  const [favoriteIds, setFavoriteIds] = useState([]);
+
+  const handleToggleFavorite = (productId) => {
+    setFavoriteIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+  };
+
+  const handleAddProduct = (newProduct) => {
+    setCatalog((prev) => [newProduct, ...prev]);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <BrowserRouter>
+      <div className="min-h-screen flex flex-col justify-between bg-bg-primary text-text-primary">
+        <HeaderNavbar
+          cartCount={0}
+          favoriteCount={favoriteIds.length}
+          currentUser={null}
+        />
 
-      <div className="ticks"></div>
+        <main className="flex-1">
+          <HomeHero />
+          <TrustBar />
+          <CategoryTiles />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          {/* Preview Katalog 19 Produk + Form Tambah Motif Baru */}
+          <section
+            id="rekomendasi-hari-ini"
+            className="pt-12 pb-8 border-t border-border-subtle"
+          >
+            <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] mb-6">
+              <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-primary mb-2">
+                PREVIEW PROGRES — FOLDER PRODUCT
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl text-text-primary mb-6">
+                Koleksi Batik Wanita (19 Motif)
+              </h2>
+              <AddProductForm onAddProduct={handleAddProduct} />
+            </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            <ProductGrid
+              products={catalog}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          </section>
+
+          <StoreSpotlight />
+        </main>
+
+        <Footer />
+      </div>
+    </BrowserRouter>
+  );
 }
-
-export default App
