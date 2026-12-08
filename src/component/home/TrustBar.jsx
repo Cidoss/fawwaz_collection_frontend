@@ -1,5 +1,5 @@
 import { Store, Camera, Package } from 'lucide-react';
-import { STORE_INFO } from '../../data/catalog';
+import { STORE_INFO } from '../../data/Catalog';
 
 export default function TrustBar() {
   const pillars = [

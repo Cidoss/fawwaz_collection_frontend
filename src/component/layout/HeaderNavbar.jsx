@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { Search, Heart, ShoppingBag, User, Menu } from 'lucide-react';
-import { STORE_INFO } from '../../data/catalog';
+import { STORE_INFO } from '../../data/Catalog';
 
 export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) {
   const navItems = [

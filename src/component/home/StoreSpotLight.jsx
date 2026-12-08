@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { STORE_INFO } from '../../data/catalog';
+import { STORE_INFO } from '../../data/Catalog';
 
 export default function StoreSpotlight() {
   return (
