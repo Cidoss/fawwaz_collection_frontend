@@ -1,33 +1,7 @@
 import { Link } from 'react-router-dom';
+import { HOME_CATEGORIES } from '../../data/categories';
 
-export default function CategoryTiles() {
-  const categories = [
-    {
-      title: 'Batik Wanita',
-      subtitle: 'Blus & tunik',
-      to: '/koleksi/wanita',
-      image: '/images/cat-wanita.webp',
-    },
-    {
-      title: 'Setelan / One-Set',
-      subtitle: 'Serasi dalam satu gaya',
-      to: '/koleksi/setelan',
-      image: '/images/cat-setelan.webp',
-    },
-    {
-      title: 'Kemeja Batik Pria',
-      subtitle: 'Klasik, penuh karakter',
-      to: '/koleksi/pria',
-      image: '/images/cat-pria.webp',
-    },
-    {
-      title: 'Sarimbit & Seragam',
-      subtitle: 'Kebersamaan yang bermakna',
-      to: '/koleksi/sarimbit',
-      image: '/images/cat-sarimbit.webp',
-    },
-  ];
-
+export default function CategoryTiles({ categories = HOME_CATEGORIES }) {
   return (
     <section className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12">
       <div className="mb-8">
@@ -42,7 +16,7 @@ export default function CategoryTiles() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {categories.map((cat) => (
           <Link
-            key={cat.title}
+            key={cat.id || cat.title}
             to={cat.to}
             className="group relative aspect-[3/3.6] rounded-t-full rounded-b-3xl overflow-hidden bg-bg-surface block"
           >
