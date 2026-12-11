@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD)
 
 **Nama Proyek:** Fawwaz Collection — Web Aplikasi E-Commerce Katalog Batik  
-**Versi Dokumen:** 1.0 (MVP Fase 1 — Alur Pembeli)  
+**Versi Dokumen:** 1.1 (MVP Fase 1 — Alur Pembeli)
 **Platform & Tech Stack:** React (Vite), JavaScript (JSX), Tailwind CSS, React Router  
 **Cakupan Desain:** 16 tampilan _desktop_ (1440 px) + 1 papan referensi komponen
 
@@ -18,12 +18,12 @@ Toko batik fisik **Fawwaz Collection** yang berlokasi di **Lantai Dasar Blok H18
 Membangun aplikasi web _e-commerce_ mandiri yang berfungsi sebagai etalase digital resmi untuk **Fawwaz Collection**. Aplikasi ini bertujuan untuk:
 
 1. **Digitalisasi Katalog:** Menyajikan 19 koleksi motif batik beserta informasi kategori, bahan, pilihan ukuran, dan estimasi harga dalam satu etalase web yang rapi.
-2. **Alur Pemesanan Mandiri ke Konsultasi:** Memudahkan pelanggan dari luar area Thamrin City untuk memilih motif, menentukan ukuran serta jumlah pesanan (melalui fitur _stepper_ `+` / `-`), menyimpan favorit, lalu membawa ringkasan pesanan langsung ke konsultasi WhatsApp resmi toko.
+2. **Alur Pemesanan Mandiri ke Konsultasi:** Memudahkan pelanggan dari luar area Thamrin City untuk menjelajahi katalog sebagai tamu. Login atau registrasi diperlukan sebelum menyimpan favorit atau memulai pembelian; setelah autentikasi berhasil, tindakan yang dipilih dilanjutkan. Pembeli dapat menentukan ukuran serta jumlah pesanan (melalui fitur _stepper_ `+` / `-`), lalu membawa ringkasan pesanan ke konsultasi WhatsApp resmi toko.
 3. **Identitas Visual Konsisten:** Menghadirkan nuansa visual yang selaras dengan karakteristik gerai fisik menggunakan palet warna hangat (Terakota, Olive, dan Alabaster).
 
 ### 1.3 Sasaran Pengguna & Ruang Lingkup Fase
 
-- **Fase 1 (MVP Saat Ini — Pelanggan / Pembeli):** Konsumen ritel maupun pembeli grosir/seragam luar kota yang ingin melihat katalog motif batik terbaru, menyimpan favorit, mengatur kuantitas pilihan, dan berkonsultasi via WhatsApp sebelum pembayaran.
+- **Fase 1 (MVP Saat Ini — Pelanggan / Pembeli):** Tamu dapat melihat katalog dan detail produk. Untuk menyimpan favorit, menambahkan produk ke keranjang, atau memulai pembelian, pengguna harus login atau mendaftar. Setelah berhasil, aplikasi melanjutkan tindakan yang diminta. Pembeli dapat mengatur kuantitas pilihan dan berkonsultasi via WhatsApp sebelum pembayaran.
 - **Fase 2 (Pengembangan Lanjutan / Integrasi Backend):** **Pemilik Toko / Admin (Tante)** untuk mengelola stok secara _real-time_, memperbarui harga pasti, serta mengatur produk rekomendasi harian.
 
 ---
@@ -35,7 +35,7 @@ Data resmi berikut digunakan untuk mengisi konten pada halaman `/konsultasi`, `/
 - **Nama Toko:** Fawwaz Collection
 - **Alamat Gerai Fisik:** Lantai Dasar Blok H18 No. 3, Thamrin City
 - **Jam Operasional:** Setiap hari, pukul **07.30 – 17.00 WIB**
-- **Nomor WhatsApp Resmi:** `+62 813-8178-7487` (tautan langsung `https://wa.me/6281381787487` dengan _pre-filled text_ berisi ringkasan pesanan)
+
 - **Alur Konfirmasi & Pembayaran:**
   - Pemesanan di web berakhir pada tahap **Konsultasi WhatsApp** untuk memastikan ketersediaan stok ukuran dan total biaya.
   - **Metode Pembayaran (Informasi di Halaman Bantuan & Footer):** QRIS (utama) serta transfer bank yang dikonfirmasi saat konsultasi.
@@ -75,22 +75,27 @@ _(Catatan: Untuk simulasi grosir/seragam atau paket koleksi khusus pada halaman 
 
 Aplikasi dibangun sebagai **Single Page Application (SPA)** menggunakan React Router dengan `HeaderNavbar` dan `Footer` yang persisten di seluruh rute.
 
-**Jalur Utama Pembeli:**  
-`Beranda (/)` → `Koleksi Wanita (/koleksi/wanita)` atau `Rekomendasi` → `Detail Produk (/produk/:variantId)` → Pilih motif, ukuran (`S–XXL`), & atur jumlah (`+` / `-`) → `Keranjang (/keranjang)` → `Ringkasan (/ringkasan)` → `Konsultasi WhatsApp (/konsultasi)`.
+**Jalur Tamu:**
+`Beranda (/), koleksi, atau detail produk` → Menjelajahi produk tanpa login.
+
+**Jalur Favorit dan Pembelian:**
+Tamu menekan aksi favorit atau pembelian → Modal login/registrasi → Setelah berhasil, aplikasi melanjutkan aksi yang tertunda. Untuk pembelian: `Detail Produk` → Pilih ukuran (`S–XXL`) dan jumlah (`+` / `-`) → `Keranjang (/keranjang)` → `Ringkasan (/ringkasan)` → `Konsultasi WhatsApp (/konsultasi)`.
+
+Setelah login, header menampilkan sapaan **“Halo, `<nama pengguna>`”** di atas ikon pengguna.
 
 | No  | Rute Usulan               | Tampilan & Alur Interaksi                                                                                                                                                                                                                                                                                                                       |
 | :-- | :------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `/`                       | **Beranda:** Header → Hero editorial → Trust bar (toko fisik Thamrin City, foto asli, ecer/grosir) → Carousel 5 rekomendasi → 4 kartu kategori → Sorotan toko → Footer. CTA _Jelajahi Koleksi_ menggulir ke rekomendasi; _Lihat Semua_ menuju `/koleksi/wanita`; klik kartu produk membuka detail; klik ikon hati menyimpan ke favorit.         |
-| 2   | `/koleksi/wanita`         | **Koleksi Wanita:** Menampilkan seluruh 19 motif dalam 3 kelompok berurutan (Blus [7], Tunik [6], Kemeja [6]). Klik kartu membuka detail; klik hati menyimpan ke `/favorit`.                                                                                                                                                                    |
+| 1   | `/`                       | **Beranda:** Header → Hero editorial → Trust bar (toko fisik Thamrin City, foto asli, ecer/grosir) → Carousel 5 rekomendasi → 4 kartu kategori → Sorotan toko → Footer. CTA _Jelajahi Koleksi_ menggulir ke rekomendasi; _Lihat Semua_ menuju `/koleksi/wanita`; klik kartu produk membuka detail. Tamu yang menekan ikon hati melihat modal login/registrasi; setelah autentikasi, produk disimpan ke favorit. |
+| 2   | `/koleksi/wanita`         | **Koleksi Wanita:** Menampilkan seluruh 19 motif dalam 3 kelompok berurutan (Blus [7], Tunik [6], Kemeja [6]). Klik kartu membuka detail. Aksi ikon hati memerlukan autentikasi; untuk tamu, modal login/registrasi ditampilkan dan aksi dilanjutkan setelah berhasil.                                                                                                                                 |
 | 3   | `/pencarian`              | **Pencarian:** Menampilkan 3 pintasan kategori (_Blus Doby_, _Tunik Kombinasi_, _Kemeja Kerah Rempel_) yang mengarah ke `/koleksi/wanita`, serta 3 produk etalase unggulan menuju halaman detail masing-masing.                                                                                                                                 |
-| 4   | `/produk/:variantId`      | **Detail Produk:** Galeri foto utama + strip thumbnail varian warna/motif. Pemilih ukuran `S–XXL` (default `M`) dan kontrol kuantitas (`-` / `+`, minimal `1`). Tombol _Tambah ke Keranjang_ menyimpan pilihan dan mengarahkan ke `/keranjang`. Terdapat tautan _Zoom Detail Motif_ dan 5 rekomendasi produk terkait di bagian bawah.           |
+| 4   | `/produk/:variantId`      | **Detail Produk:** Galeri foto utama + strip thumbnail varian warna/motif. Pemilih ukuran `S–XXL` (default `M`) dan kontrol kuantitas (`-` / `+`, minimal `1`). Tamu yang menekan _Tambah ke Keranjang_ melihat modal login/registrasi; setelah berhasil, pilihan produk, ukuran, dan jumlah dilanjutkan ke keranjang. Pengguna yang sudah login langsung menambahkan pilihan ke `/keranjang`. Terdapat tautan _Zoom Detail Motif_ dan 5 rekomendasi produk terkait di bagian bawah. |
 | 5   | `/produk/:variantId/zoom` | **Zoom Motif:** Tampilan penuh foto detail serat/motif batik beserta label warna. Tombol _Kembali_ mengembalikan pengguna ke `/produk/:variantId` tanpa mereset pilihan ukuran dan jumlah.                                                                                                                                                      |
-| 6   | `/favorit`                | **Favorit:** Daftar motif yang disimpan pengguna. Tombol _Lihat Detail_ menuju halaman produk, _Hapus_ menghapus item di tempat, dan _Lanjut Jelajahi Koleksi_ menuju `/koleksi/wanita`. Menampilkan pesan khusus saat kosong.                                                                                                                  |
-| 7   | `/keranjang`              | **Keranjang:** Daftar item pilihan berisi motif, ukuran, estimasi harga satuan, tombol `-` / `+` untuk mengubah jumlah pembelian per model batik, dan tombol _Hapus_. Mengurangi jumlah dari `1` ke `0` akan menghapus baris item. Tombol _Tinjau Pilihan_ membuka `/ringkasan` (jika keranjang kosong, mengarah kembali ke `/koleksi/wanita`). |
+| 6   | `/favorit`                | **Favorit:** Daftar motif yang disimpan pengguna yang sudah login. Tamu yang membuka rute ini melihat modal login/registrasi. Tombol _Lihat Detail_ menuju halaman produk, _Hapus_ menghapus item di tempat, dan _Lanjut Jelajahi Koleksi_ menuju `/koleksi/wanita`. Menampilkan pesan khusus saat kosong. |
+| 7   | `/keranjang`              | **Keranjang:** Daftar item pilihan pengguna yang sudah login. Tamu yang membuka rute ini melihat modal login/registrasi. Daftar berisi motif, ukuran, estimasi harga satuan, tombol `-` / `+` untuk mengubah jumlah pembelian per model batik, dan tombol _Hapus_. Mengurangi jumlah dari `1` ke `0` akan menghapus baris item. Tombol _Tinjau Pilihan_ membuka `/ringkasan` (jika keranjang kosong, mengarah kembali ke `/koleksi/wanita`). |
 | 8   | `/ringkasan`              | **Ringkasan Pesanan:** Tampilan _read-only_ daftar item, ukuran, jumlah, dan estimasi total sementara (dengan catatan konfirmasi toko). CTA _Konsultasikan Pesanan_ menuju `/konsultasi`; _Ubah Keranjang_ kembali ke `/keranjang`.                                                                                                             |
 | 9   | `/konsultasi`             | **Konsultasi Toko:** Menampilkan alamat **Lantai Dasar Blok H18 No. 3, Thamrin City**, jam buka **07.30 – 17.00 WIB**, daftar informasi yang perlu disiapkan pembeli, serta tombol aktif **Hubungi via WhatsApp (`+62 813-8178-7487`)** yang otomatis menyertakan daftar pesanan dari keranjang.                                                |
 | 10  | `/bantuan`                | **Bantuan:** Panduan ukuran (`S–XXL`), informasi pengiriman (**JNE & J&T Express**), panduan perawatan kain batik doby/toyobo, serta informasi pembayaran (**QRIS** & transfer via konfirmasi WA).                                                                                                                                              |
-| 11  | `/akun`                   | **Akun Tamu:** Status belanja sebagai tamu (_Guest Mode_) dengan pintasan cepat menuju `/favorit`, `/keranjang`, `/koleksi/wanita`, dan `/`.                                                                                                                                                                                                    |
+| 11  | `/akun`                   | **Akun:** Tamu dapat login atau mendaftar. Setelah berhasil, header menampilkan sapaan **“Halo, `<nama pengguna>`”** di atas ikon pengguna. Pengguna yang sudah login dapat mengakses `/favorit`, `/keranjang`, `/koleksi/wanita`, dan `/`.                                                                                                                                                                                                    |
 | 12  | `/menu`                   | **Direktori Menu:** Peta navigasi lengkap seluruh halaman (Beranda, 4 Kategori, Konsultasi, Favorit, Keranjang, Akun, Bantuan).                                                                                                                                                                                                                 |
 | 13  | `/koleksi/pria`           | **Inspirasi Batik Pria:** Halaman editorial foto koleksi pria dengan CTA menuju `/konsultasi`, `/koleksi/wanita`, atau `/`.                                                                                                                                                                                                                     |
 | 14  | `/koleksi/setelan`        | **Inspirasi Setelan / One-Set:** Halaman editorial koleksi setelan dengan CTA menuju `/konsultasi`, `/koleksi/wanita`, atau `/`.                                                                                                                                                                                                                |
@@ -105,17 +110,17 @@ Aplikasi dibangun sebagai **Single Page Application (SPA)** menggunakan React Ro
 
 Seluruh komponen dipisah di dalam direktori `src/components/` dengan pembagian _props_ dan tanggung jawab berikut:
 
-1. **`HeaderNavbar.jsx`**: Menampilkan bar pengumuman jam buka/lokasi, logo _Fawwaz Collection_, navigasi utama (_Pria, Wanita, Setelan, Sarimbit, Konsultasi_), serta ikon akses cepat (_Pencarian, Favorit, Keranjang, Akun_). Badge keranjang menampilkan total unit (`cartCount`) dan disembunyikan saat `cartCount === 0`.
+1. **`HeaderNavbar.jsx`**: Menampilkan bar pengumuman jam buka/lokasi, logo _Fawwaz Collection_, navigasi utama (_Pria, Wanita, Setelan, Sarimbit, Konsultasi_), serta ikon akses cepat (_Pencarian, Favorit, Keranjang, Akun_). Tamu yang memilih aksi favorit atau keranjang diminta login/registrasi. Setelah login, sapaan **“Halo, `<nama pengguna>`”** tampil di atas ikon pengguna. Badge keranjang menampilkan total unit (`cartCount`) dan disembunyikan saat `cartCount === 0`.
 2. **`HomeHero.jsx` & `TrustBar.jsx`**: _Hero section_ editorial dan tiga pilar kepercayaan (_Gerai Fisik Thamrin City_, _Foto Real Pict_, _Melayani Ecer & Grosir_).
 3. **`RecommendationsSection.jsx`**: Menampilkan 5 produk rekomendasi unggulan (mode _carousel_ 3 kartu terlihat di Beranda, dan mode grid 5 kartu produk terkait di halaman Detail).
 4. **`CategoryTiles.jsx` & `StoreSpotlight.jsx`**: Empat kartu kategori koleksi dan blok sorotan gerai fisik **Fawwaz Collection (Lt. Dasar Blok H18 No. 3, Thamrin City)** dengan tombol CTA ke `/konsultasi`.
-5. **`ProductGrid.jsx` & `ProductCard.jsx`**: Merender daftar katalog per kelompok (_Blus → Tunik → Kemeja_) menggunakan `.map()` dengan `key` unik. Setiap kartu menampilkan foto rasio `3:4`, nama lengkap motif & warna, kategori bahan, estimasi harga dalam Rupiah, serta tombol ikon hati untuk menyimpan favorit. Jika daftar produk kosong, merender pesan _"Belum ada data Produk"_.
+5. **`ProductGrid.jsx` & `ProductCard.jsx`**: Merender daftar katalog per kelompok (_Blus → Tunik → Kemeja_) menggunakan `.map()` dengan `key` unik. Setiap kartu menampilkan foto rasio `3:4`, nama lengkap motif & warna, kategori bahan, estimasi harga dalam Rupiah, serta tombol ikon hati untuk menyimpan favorit. Jika tamu menekan tombol hati, modal login/registrasi muncul dan penyimpanan dilanjutkan setelah berhasil. Jika daftar produk kosong, merender pesan _"Belum ada data Produk"_.
 6. **`ProductGallery.jsx` & `MotifZoom.jsx`**: Galeri foto utama (`600 × 800 px`) beserta strip _thumbnail_ pemilihan varian motif dan halaman tampilan penuh untuk melihat detail serat kain.
-7. **`ProductPurchaseForm.jsx` (`SizeSelector` + `QuantityStepper`)**: _Controlled component_ untuk memilih ukuran (`S–XXL`, default `M`) dan mengatur jumlah pembelian per model batik menggunakan tombol `-` dan `+` (minimal `1`), lalu mengirim data ke state keranjang saat tombol _Tambah ke Keranjang_ diklik.
+7. **`ProductPurchaseForm.jsx` (`SizeSelector` + `QuantityStepper`)**: _Controlled component_ untuk memilih ukuran (`S–XXL`, default `M`) dan mengatur jumlah pembelian per model batik menggunakan tombol `-` dan `+` (minimal `1`). Jika tamu menekan _Tambah ke Keranjang_, modal login/registrasi muncul; setelah berhasil, pilihan produk, ukuran, dan jumlah yang tertunda dikirim ke state keranjang.
 8. **`ProductDetailsAccordion.jsx`**: Panel buka/tutup (_accordion_) untuk detail bahan/deskripsi produk serta tautan menuju panduan ukuran dan pengiriman di `/bantuan`.
-9. **`FavoritesList.jsx`**: Menampilkan daftar motif tersimpan dengan tombol _Lihat Detail_ dan _Hapus_, serta _empty state_ saat favorit kosong.
+9. **`FavoritesList.jsx`**: Menampilkan daftar motif tersimpan milik pengguna yang sudah login dengan tombol _Lihat Detail_ dan _Hapus_, serta _empty state_ saat favorit kosong.
 10. **`CartList.jsx` & `CartSummary.jsx`**:
-    - `CartList`: Menampilkan setiap baris item di keranjang dilengkapi kontrol **`-` dan `+`** agar pembeli dapat menambah atau mengurangi kuantitas tiap model batik dengan bebas, tombol _Hapus_, serta tombol cepat menuju konsultasi.
+    - `CartList`: Menampilkan setiap baris item di keranjang pengguna yang sudah login dilengkapi kontrol **`-` dan `+`** agar pembeli dapat menambah atau mengurangi kuantitas tiap model batik dengan bebas, tombol _Hapus_, serta tombol cepat menuju konsultasi.
     - `CartSummary`: Menampilkan ringkasan pesanan _read-only_ beserta estimasi total harga sementara sebelum dikonfirmasi via WhatsApp.
 11. **`ConsultationPanel.jsx` & `InfoPageLayout.jsx`**: _Layout_ bersama untuk halaman informasi, panduan bantuan (`/bantuan`), dan panel konsultasi (`/konsultasi`) yang merangkai pesan otomatis ke WhatsApp `+62 813-8178-7487`.
 12. **`Footer.jsx`**: Menampilkan tautan navigasi koleksi, bantuan, label metode pembayaran (**QRIS**), label kurir (**JNE, J&T Express**), alamat gerai Thamrin City, dan tautan informasi legal.
@@ -125,6 +130,8 @@ Seluruh komponen dipisah di dalam direktori `src/components/` dengan pembagian _
 - **`catalog`**: Array objek seluruh 19 produk/varian batik (disimpan sebagai sumber data tunggal).
 - **`favoriteIds`**: Array berisi ID varian motif yang disimpan ke favorit (tanpa duplikasi).
 - **`cartLines`**: Array objek `{ variantId, size, quantity }`. Menggunakan kunci gabungan `variantId + size` sehingga pembeli bisa memesan motif yang sama dalam ukuran berbeda maupun menambah jumlah unit (`quantity`) lewat tombol `+`.
+- **Status autentikasi**: Menyimpan status login dan nama pengguna untuk mengatur akses favorit/keranjang serta menampilkan sapaan pada header.
+- **Aksi tertunda**: Menyimpan maksud aksi tamu (menyimpan favorit atau menambahkan produk ke keranjang) agar dapat dilanjutkan setelah login atau registrasi berhasil.
 - **Derived State:** `cartCount` (total seluruh `quantity` di `cartLines`), `isCartEmpty`, dan `isFavoritesEmpty` dihitung langsung dari array sumber.
 
 ---
@@ -161,7 +168,10 @@ Konfigurasi pada `tailwind.config.js`:
 ## 7. Kriteria Penerimaan (Acceptance Criteria) MVP
 
 1. Pengunjung dapat menelusuri seluruh 19 motif batik pada `/koleksi/wanita`, membuka halaman detail dan `/zoom`, lalu kembali tanpa kehilangan pilihan ukuran dan jumlah.
-2. Pembeli dapat menambah atau mengurangi kuantitas pembelian per model batik menggunakan tombol **`+` dan `-`** baik di halaman Detail Produk maupun langsung di dalam halaman Keranjang (`/keranjang`), dengan _badge_ jumlah unit pada header yang otomatis terbarui.
-3. Mengurangi jumlah dari `1` ke `0` di keranjang akan menghapus item tersebut dan menampilkan tampilan kosong jika seluruh item dihapus.
-4. Menyimpan dan menghapus produk di `/favorit` berjalan tanpa duplikasi dan menampilkan pesan khusus saat kosong.
-5. Halaman `/ringkasan` menampilkan daftar motif, ukuran, jumlah, dan estimasi harga dengan akurat, lalu tombol konsultasi pada `/konsultasi` mengarahkan pembeli ke WhatsApp resmi **Fawwaz Collection (`+62 813-8178-7487`)** beserta rincian pesanan.
+2. Tamu hanya dapat melihat katalog dan detail produk. Aksi favorit, akses ke `/favorit` atau `/keranjang`, dan tindakan untuk memulai pembelian memerlukan login atau registrasi.
+3. Jika tamu menekan aksi favorit atau memulai pembelian, modal login/registrasi muncul. Setelah autentikasi berhasil, aplikasi melanjutkan aksi yang tertunda, termasuk pilihan produk, ukuran, dan jumlah.
+4. Setelah login, header menampilkan sapaan **“Halo, `<nama pengguna>`”** di atas ikon pengguna.
+5. Pengguna yang sudah login dapat menambah atau mengurangi kuantitas pembelian per model batik menggunakan tombol **`+` dan `-`** di halaman Detail Produk maupun Keranjang (`/keranjang`), dengan _badge_ jumlah unit pada header yang otomatis terbarui.
+6. Mengurangi jumlah dari `1` ke `0` di keranjang akan menghapus item tersebut dan menampilkan tampilan kosong jika seluruh item dihapus.
+7. Menyimpan dan menghapus produk di `/favorit` berjalan tanpa duplikasi dan menampilkan pesan khusus saat kosong.
+8. Halaman `/ringkasan` menampilkan daftar motif, ukuran, jumlah, dan estimasi harga dengan akurat, lalu tombol konsultasi pada `/konsultasi` mengarahkan pembeli ke WhatsApp resmi **Fawwaz Collection (`+62 813-8178-7487`)** beserta rincian pesanan.

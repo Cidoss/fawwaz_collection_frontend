@@ -1,8 +1,36 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { formatRupiah } from '../data/Catalog';
+import { INITIAL_CATALOG, formatRupiah } from '../data/Catalog';
 
-export default function CartSummary({ cartItems = [], totalEstimate = 0, ownerLabel }) {
-  const totalUnits = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+export default function CartSummary({
+  catalog = INITIAL_CATALOG,
+  cartLines = [],
+  cartItems,
+  ownerLabel,
+}) {
+  const resolvedItems = useMemo(() => {
+    if (Array.isArray(cartItems) && cartItems.length > 0) {
+      return cartItems;
+    }
+
+    return cartLines
+      .map((line) => {
+        const product = catalog.find((item) => item.id === line.variantId);
+        if (!product) return null;
+        return {
+          product,
+          size: line.size,
+          quantity: line.quantity,
+        };
+      })
+      .filter(Boolean);
+  }, [cartItems, cartLines, catalog]);
+
+  const totalUnits = resolvedItems.reduce((acc, item) => acc + item.quantity, 0);
+  const totalEstimate = resolvedItems.reduce(
+    (acc, item) => acc + item.product.price * item.quantity,
+    0
+  );
 
   return (
     <div className="space-y-6">
@@ -10,7 +38,7 @@ export default function CartSummary({ cartItems = [], totalEstimate = 0, ownerLa
         <p className="text-xs font-medium text-brand-secondary">{ownerLabel}</p>
       )}
 
-      {cartItems.length === 0 ? (
+      {resolvedItems.length === 0 ? (
         <div className="rounded-3xl bg-bg-surface border border-border-subtle p-6">
           <p className="text-sm text-text-secondary">
             Belum ada item di ringkasan pesanan. Tambahkan produk ke keranjang terlebih dahulu.
@@ -24,7 +52,7 @@ export default function CartSummary({ cartItems = [], totalEstimate = 0, ownerLa
           </div>
 
           <div className="space-y-3">
-            {cartItems.map(({ product, size, quantity }) => (
+            {resolvedItems.map(({ product, size, quantity }) => (
               <div
                 key={`${product.id}-${size}`}
                 className="flex items-start justify-between gap-4 text-xs border-b border-border-subtle/70 pb-3 last:border-none last:pb-0"
@@ -50,11 +78,6 @@ export default function CartSummary({ cartItems = [], totalEstimate = 0, ownerLa
               {formatRupiah(totalEstimate)}
             </span>
           </div>
-
-          <p className="text-[11px] text-text-secondary leading-relaxed">
-            Catatan: Harga final, ketersediaan stok, ongkos kirim (JNE / J&amp;T Express), dan
-            pembayaran (QRIS / Transfer Bank) dikonfirmasi langsung oleh admin toko.
-          </p>
         </div>
       )}
 

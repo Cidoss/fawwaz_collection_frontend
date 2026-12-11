@@ -4,13 +4,15 @@ import { ArrowUpRight } from 'lucide-react';
 export default function HomeHero() {
   const scrollToRecommendations = () => {
     const el = document.getElementById('rekomendasi-hari-ini');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
   };
 
   return (
     <section className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] pt-10 pb-14">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left Editorial Column */}
         <div className="lg:col-span-6 space-y-6">
           <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-brand-primary">
             KOLEKSI BATIK ASLI &amp; TERPERCAYA
@@ -49,17 +51,17 @@ export default function HomeHero() {
 
           <div className="pt-8 flex items-center gap-8 text-[10px] tracking-[0.2em] uppercase text-text-secondary">
             <span>01 / 04</span>
-            <span>THE HERITAGE EDIT — FAWWAZ COLLECTION</span>
+            <span>THE HERITAGE EDIT: FAWWAZ COLLECTION</span>
           </div>
         </div>
 
-        {/* Right Arch Image Column */}
         <div className="lg:col-span-6 flex justify-center lg:justify-end">
           <div className="relative w-full max-w-[520px] aspect-[4/4.6] rounded-t-full rounded-b-[28px] overflow-hidden bg-bg-surface shadow-sm">
             <img
-              src="/images/sarimbit.jpg"
+              src="/images/cat-sarimbit.webp"
               alt="Koleksi Batik Pilihan Fawwaz Collection"
-              className="w-full h-full object-cover"
+              fetchPriority="high"
+              className="w-full h-full aspect-[4/4.6] object-cover"
             />
             <div className="absolute bottom-0 inset-x-6 bg-bg-primary/95 backdrop-blur-sm rounded-t-2xl py-3.5 px-6 text-center">
               <p className="font-display italic text-sm text-text-primary">

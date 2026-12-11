@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { STORE_INFO } from '../../data/Catalog';
 
 export default function Footer() {
   return (
     <footer className="bg-text-primary text-white mt-20">
       <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] pt-16 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-white/15">
-          {/* Brand Column */}
+
           <div className="md:col-span-5 space-y-4">
             <div>
               <p className="font-display text-3xl leading-none">fawwaz</p>
@@ -16,9 +15,6 @@ export default function Footer() {
             </div>
             <p className="text-sm text-white/75 leading-relaxed max-w-xs">
               Warisan motif, keanggunan masa kini. Batik pilihan untuk setiap cerita Anda.
-            </p>
-            <p className="text-xs text-white/60 leading-relaxed max-w-xs">
-              {STORE_INFO.address} · Buka {STORE_INFO.hours}
             </p>
           </div>
 

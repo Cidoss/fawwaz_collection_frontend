@@ -11,7 +11,7 @@ export default function StoreSpotlight() {
           <img
             src="/images/store-interior.webp"
             alt="Suasana Gerai Fawwaz Collection Thamrin City"
-            className="w-full h-full object-cover"
+            className="w-full h-full aspect-[16/11] object-cover"
           />
           <span className="absolute bottom-4 left-4 bg-bg-primary/95 text-[10px] tracking-[0.14em] uppercase text-text-secondary px-3.5 py-1.5 rounded-full">
             ILUSTRASI SUASANA TOKO

@@ -33,7 +33,7 @@ export default function FavoritesList({ items = [], onRemoveFavorite, ownerLabel
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full aspect-[5/6] object-cover"
                 />
               </Link>
 

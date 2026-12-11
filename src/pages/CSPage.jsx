@@ -1,10 +1,12 @@
 import { INITIAL_CATALOG, STORE_INFO } from '../data/Catalog';
 import { CS_TOPIC_OPTIONS } from '../data/StoreContent';
-import ConsultationPanel from '../component/ConsultationPanel';
+import ConsultationPanel from '../components/ConsultationPanel';
 
 export default function CSPage({
   catalog = INITIAL_CATALOG,
   cartLines = [],
+  cartItems = [],
+  totalEstimate = 0,
   currentUser = null,
 }) {
   return (
@@ -17,14 +19,15 @@ export default function CSPage({
           Customer Service &amp; Grosir
         </h1>
         <p className="text-sm text-text-secondary">
-          Tanya stok ukuran, pemesanan grosir/seragam, atau kirim rincian belanja ke WhatsApp{' '}
-          {STORE_INFO.whatsappDisplay}.
+          Tanya stok ukuran, pemesanan grosir/seragam, atau kirim rincian belanja melalui WhatsApp toko.
         </p>
       </div>
 
       <ConsultationPanel
         catalog={catalog}
         cartLines={cartLines}
+        cartItems={cartItems}
+        totalEstimate={totalEstimate}
         currentUser={currentUser}
         topicOptions={CS_TOPIC_OPTIONS}
       />

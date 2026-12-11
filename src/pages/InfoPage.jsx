@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { STORE_INFO } from '../data/Catalog';
 import { EXPLORE_MENU_LINKS, HELP_CARDS } from '../data/StoreContent';
-import InfoPageLayout from '../component/InfoPageLayout';
+import InfoPageLayout from '../components/InfoPageLayout';
 
 export default function InfoPage({ mode = 'menu' }) {
   if (mode === 'bantuan') {

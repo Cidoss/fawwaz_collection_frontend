@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { INITIAL_CATALOG } from '../data/Catalog';
-import FavoriteList from '../component/FavoriteList';
+import FavoriteList from '../components/FavoriteList';
 
 export default function FavoritesPage({
   catalog = INITIAL_CATALOG,
@@ -36,7 +36,7 @@ export default function FavoritesPage({
           </Link>
         </div>
       ) : (
-        <FavoriteList items={items} onRemove={onToggleFavorite} />
+        <FavoriteList items={items} onRemoveFavorite={onToggleFavorite} />
       )}
     </div>
   );

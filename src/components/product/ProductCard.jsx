@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Heart, ArrowUpRight, ArrowRight } from 'lucide-react';
-import { formatRupiah } from '../../data/catalog';
+import { formatRupiah } from '../../data/Catalog';
 
 export default function ProductCard({
   product,
@@ -17,7 +17,7 @@ export default function ProductCard({
             src={product.image}
             alt={product.name}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            className="w-full h-full aspect-[3/4] object-cover group-hover:scale-[1.03] transition-transform duration-500"
           />
         </Link>
 

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { INITIAL_CATALOG } from '../data/Catalog';
-import CartList from '../component/CartList';
-import CartSummary from '../component/CartSummary';
+import CartList from '../components/CartList';
+import CartSummary from '../components/CartSummary';
 
 export default function CartPage({
   catalog = INITIAL_CATALOG,
@@ -42,6 +42,12 @@ export default function CartPage({
           </div>
           <div className="lg:col-span-4 space-y-4">
             <CartSummary catalog={catalog} cartLines={cartLines} />
+            <Link
+              to="/ringkasan"
+              className="w-full h-[52px] rounded-full border border-border-subtle bg-bg-primary hover:border-brand-primary text-text-primary text-xs font-medium inline-flex items-center justify-center"
+            >
+              Tinjau Pesanan
+            </Link>
             <Link
               to="/checkout"
               className="w-full h-[52px] rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium inline-flex items-center justify-center"

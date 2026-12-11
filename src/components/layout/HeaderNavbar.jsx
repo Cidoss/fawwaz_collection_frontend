@@ -2,13 +2,25 @@ import { Link, NavLink } from 'react-router-dom';
 import { Search, Heart, ShoppingBag, User, Menu } from 'lucide-react';
 import { STORE_INFO } from '../../data/Catalog';
 
-export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) {
+export default function HeaderNavbar({
+  cartCount = 0,
+  favoriteCount = 0,
+  currentUser = null,
+  onRequestLogin = () => {},
+}) {
+  const handleProtectedNavigation = (event) => {
+    if (!currentUser) {
+      event.preventDefault();
+      onRequestLogin();
+    }
+  };
+
   const navItems = [
     { label: 'Pria', to: '/koleksi/pria' },
     { label: 'Wanita', to: '/koleksi/wanita' },
     { label: 'Setelan', to: '/koleksi/setelan' },
     { label: 'Sarimbit', to: '/koleksi/sarimbit' },
-    { label: 'Grosir', to: '/konsultasi' },
+    { label: 'Grosir', to: '/cs' },
   ];
 
   return (
@@ -25,14 +37,15 @@ export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) 
       {/* Main Header */}
       <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] h-20 flex items-center justify-between">
         {/* Brand Logo + Store Location */}
-        <Link to="/" className="group flex flex-col">
-          <span className="font-display text-2xl md:text-[26px] leading-none tracking-tight text-text-primary">
-            fawwaz
-          </span>
-          <span className="text-[9px] tracking-[0.26em] uppercase text-text-primary/80 mt-0.5">
-            COLLECTION
-          </span>
-          <span className="text-[10px] text-text-secondary mt-1 hidden sm:block">
+        <Link to="/" className="flex flex-col items-start">
+          <img
+            src="/images/Logo.png"
+            alt="Fawwaz Collection"
+            width={3254}
+            height={1216}
+            className="w-14 h-8 sm:w-auto sm:h-12 object-contain mix-blend-multiply"
+          />
+          <span className="text-[10px] text-text-secondary mt-0.5 hidden sm:block">
             Lt. Dasar Blok H18 No. 3, Thamrin City
           </span>
         </Link>
@@ -44,10 +57,9 @@ export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) 
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `text-[13.5px] transition-colors ${
-                  isActive
-                    ? 'text-brand-primary font-medium'
-                    : 'text-text-primary/85 hover:text-brand-primary'
+                `text-[13.5px] transition-colors ${isActive
+                  ? 'text-brand-primary font-medium'
+                  : 'text-text-primary/85 hover:text-brand-primary'
                 }`
               }
             >
@@ -57,19 +69,20 @@ export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) 
         </nav>
 
         {/* Right Utility Icons */}
-        <div className="flex items-center gap-4 sm:gap-5 text-text-primary">
+        <div className="flex items-center gap-0 sm:gap-5 text-text-primary">
           <Link
             to="/pencarian"
             aria-label="Pencarian"
-            className="p-1.5 hover:text-brand-primary transition-colors"
+            className="w-11 h-11 shrink-0 inline-flex items-center justify-center hover:text-brand-primary transition-colors"
           >
             <Search className="w-[19px] h-[19px]" strokeWidth={1.6} />
           </Link>
 
           <Link
             to="/favorit"
+            onClick={handleProtectedNavigation}
             aria-label="Favorit"
-            className="relative p-1.5 hover:text-brand-primary transition-colors"
+            className="relative w-11 h-11 shrink-0 inline-flex items-center justify-center hover:text-brand-primary transition-colors"
           >
             <Heart className="w-[19px] h-[19px]" strokeWidth={1.6} />
             {favoriteCount > 0 && (
@@ -81,8 +94,9 @@ export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) 
 
           <Link
             to="/keranjang"
+            onClick={handleProtectedNavigation}
             aria-label="Keranjang"
-            className="relative p-1.5 hover:text-brand-primary transition-colors"
+            className="relative w-11 h-11 shrink-0 inline-flex items-center justify-center hover:text-brand-primary transition-colors"
           >
             <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.6} />
             {cartCount > 0 && (
@@ -94,21 +108,22 @@ export default function HeaderNavbar({ cartCount, favoriteCount, currentUser }) 
 
           <Link
             to="/akun"
-            aria-label="Akun"
-            className="p-1.5 hover:text-brand-primary transition-colors inline-flex items-center gap-1.5"
+            aria-label={currentUser ? `Akun, Halo ${currentUser.name || currentUser.username}` : 'Akun'}
+            title={currentUser ? `Halo, ${currentUser.name || currentUser.username}` : undefined}
+            className="w-11 h-11 sm:w-auto sm:min-w-[5rem] sm:px-2 shrink-0 hover:text-brand-primary transition-colors inline-flex flex-col items-center justify-center"
           >
-            <User className="w-[19px] h-[19px]" strokeWidth={1.6} />
             {currentUser && (
-              <span className="text-xs font-medium hidden sm:inline">
-                {currentUser.name.split(' ')[0]}
+              <span className="max-w-[44px] sm:max-w-[96px] truncate text-[8px] sm:text-[10px] leading-3 text-center">
+                Halo, {currentUser.name || currentUser.username}
               </span>
             )}
+            <User className="w-[19px] h-[19px] shrink-0" strokeWidth={1.6} />
           </Link>
 
           <Link
             to="/menu"
             aria-label="Menu"
-            className="md:hidden p-1.5 hover:text-brand-primary transition-colors"
+            className="md:hidden w-11 h-11 shrink-0 inline-flex items-center justify-center hover:text-brand-primary transition-colors"
           >
             <Menu className="w-5 h-5" strokeWidth={1.6} />
           </Link>

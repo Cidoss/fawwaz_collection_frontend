@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { INITIAL_CATALOG } from '../data/Catalog';
-import ProductGrid from '../component/product/ProductGrid';
+import ProductGrid from '../components/product/ProductGrid';
 
 export default function SearchPage({
   catalog = INITIAL_CATALOG,
@@ -32,22 +32,52 @@ export default function SearchPage({
         </h1>
       </div>
 
-      <div className="relative max-w-xl">
-        <Search className="w-4 h-4 text-text-secondary absolute left-4 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari nama motif, warna, blus, tunik, atau kemeja..."
-          className="w-full h-12 pl-11 pr-4 rounded-full bg-bg-surface border border-border-subtle text-sm focus:outline-none focus:border-brand-primary"
-        />
+      <div className="relative max-w-xl space-y-2">
+        <label htmlFor="catalog-search" className="block text-sm font-medium text-text-primary">
+          Cari produk
+        </label>
+        <div className="relative">
+          <Search
+            aria-hidden="true"
+            className="w-4 h-4 text-text-secondary absolute left-4 top-1/2 -translate-y-1/2"
+          />
+          <input
+            id="catalog-search"
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Nama motif, warna, blus, tunik, atau kemeja"
+            className="w-full h-12 pl-11 pr-4 rounded-full bg-bg-surface border border-border-subtle text-sm focus:border-brand-primary"
+          />
+        </div>
       </div>
 
-      <ProductGrid
-        products={results}
-        favoriteIds={favoriteIds}
-        onToggleFavorite={onToggleFavorite}
-      />
+      {results.length === 0 ? (
+        <div
+          role="status"
+          className="rounded-3xl bg-bg-surface border border-border-subtle p-8 text-center space-y-3"
+        >
+          <h2 className="font-display text-xl text-text-primary">
+            Tidak ada produk yang cocok
+          </h2>
+          <p className="text-sm text-text-secondary">
+            Coba kata kunci lain atau hapus pencarian untuk melihat semua produk.
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="h-11 px-6 rounded-full bg-brand-primary text-white text-xs font-medium"
+          >
+            Hapus pencarian
+          </button>
+        </div>
+      ) : (
+        <ProductGrid
+          products={results}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
+      )}
     </div>
   );
 }

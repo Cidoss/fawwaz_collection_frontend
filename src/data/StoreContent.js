@@ -41,3 +41,5 @@ export const HELP_CARDS = [
     body: 'Pengiriman didukung melalui JNE dan pembayaran menggunakan QRIS. Anda juga dapat mengirim rincian pesanan ke WhatsApp resmi toko.',
   },
 ];
+
+export const DEFAULT_PRODUCT_STOCK = 10;

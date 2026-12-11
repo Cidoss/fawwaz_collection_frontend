@@ -1,9 +1,9 @@
 import { INITIAL_CATALOG } from '../data/Catalog';
-import HomeHero from '../component/home/HomeHero';
-import TrustBar from '../component/home/TrustBar';
-import CategoryTiles from '../component/home/CategoryTiles';
-import StoreSpotlight from '../component/home/StoreSpotlight';
-import RecomendationSection from '../component/RecomendationSection';
+import HomeHero from '../components/home/HomeHero';
+import TrustBar from '../components/home/TrustBar';
+import CategoryTiles from '../components/home/categoryTiles';
+import StoreSpotlight from '../components/home/StoreSpotLight';
+import RecomendationSection from '../components/RecomendationSection';
 
 export default function HomePage({
   catalog = INITIAL_CATALOG,

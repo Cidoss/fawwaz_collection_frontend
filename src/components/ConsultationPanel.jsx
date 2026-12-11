@@ -16,7 +16,7 @@ export default function ConsultationPanel({
 
     if (cartItems.length > 0) {
       cartItems.forEach((item, idx) => {
-        message += `${idx + 1}. ${item.product.name} — Ukuran ${item.size} × ${
+        message += `${idx + 1}. ${item.product.name}, ukuran ${item.size} x ${
           item.quantity
         } pcs (${formatRupiah(item.product.price * item.quantity)})\n`;
       });
@@ -34,9 +34,9 @@ export default function ConsultationPanel({
       <div className="space-y-2">
         <div className="rounded-[28px] overflow-hidden aspect-[16/6.5] bg-bg-surface border border-border-subtle">
           <img
-            src="/images/store-interior.jpg"
+            src="/images/store-interior.webp"
             alt="Suasana Gerai Fawwaz Collection"
-            className="w-full h-full object-cover"
+            className="w-full h-full aspect-[16/6.5] object-cover"
           />
         </div>
         <p className="text-[10px] tracking-[0.16em] uppercase text-text-secondary">
@@ -63,10 +63,8 @@ export default function ConsultationPanel({
         <div className="rounded-3xl bg-bg-surface p-5 space-y-1.5">
           <h2 className="font-display text-lg text-text-primary">WhatsApp Resmi</h2>
           <p className="text-xs text-text-secondary leading-relaxed">
-            Nomor: <strong className="text-text-primary">{STORE_INFO.whatsappDisplay}</strong>.
-            {cartItems.length > 0
-              ? ` ${cartItems.length} item keranjang akan otomatis masuk ke draf pesan.`
-              : ' Pesan otomatis siap dikirim untuk konsultasi katalog.'}
+            Hubungi toko melalui tombol WhatsApp untuk konsultasi katalog.
+            {cartItems.length > 0 && ` ${cartItems.length} item keranjang akan otomatis masuk ke draf pesan.`}
           </p>
         </div>
       </div>
@@ -79,7 +77,7 @@ export default function ConsultationPanel({
           className="h-12 px-7 rounded-full bg-brand-secondary hover:opacity-95 text-white text-xs font-medium inline-flex items-center gap-2 transition-opacity"
         >
           <MessageCircle className="w-4 h-4" />
-          <span>Chat WhatsApp Toko ({STORE_INFO.whatsappDisplay})</span>
+          <span>Chat WhatsApp Toko</span>
           <ArrowUpRight className="w-4 h-4" />
         </a>
 

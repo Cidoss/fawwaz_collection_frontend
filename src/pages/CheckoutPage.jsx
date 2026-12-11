@@ -52,6 +52,23 @@ export default function CheckoutPage({
     return `https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`;
   }, [address, cartLines, catalog, grandTotal, recipientName, shippingObj.label]);
 
+  if (cartLines.length === 0) {
+    return (
+      <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-16 text-center space-y-4">
+        <h1 className="font-display text-3xl text-text-primary">Keranjang masih kosong</h1>
+        <p className="text-sm text-text-secondary">
+          Tambahkan produk ke keranjang sebelum meninjau pesanan.
+        </p>
+        <Link
+          to="/koleksi/wanita"
+          className="h-11 px-6 rounded-full bg-brand-primary text-white text-xs font-medium inline-flex items-center justify-center"
+        >
+          Lihat Koleksi Wanita
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12 space-y-8">
       <div className="space-y-2">
@@ -66,8 +83,14 @@ export default function CheckoutPage({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 rounded-3xl bg-bg-surface border border-border-subtle p-6 sm:p-8 space-y-5">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-primary">Nama Penerima</label>
+            <label
+              htmlFor="checkout-recipient"
+              className="text-xs font-medium text-text-primary"
+            >
+              Nama Penerima
+            </label>
             <input
+              id="checkout-recipient"
               type="text"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
@@ -77,8 +100,14 @@ export default function CheckoutPage({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-text-primary">Alamat Tujuan</label>
+            <label
+              htmlFor="checkout-address"
+              className="text-xs font-medium text-text-primary"
+            >
+              Alamat Tujuan
+            </label>
             <textarea
+              id="checkout-address"
               rows={3}
               value={address}
               onChange={(e) => setAddress(e.target.value)}

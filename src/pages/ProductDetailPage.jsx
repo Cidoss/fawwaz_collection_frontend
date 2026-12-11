@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Heart, Maximize2 } from 'lucide-react';
 import { INITIAL_CATALOG, formatRupiah } from '../data/Catalog';
-import ProductPurchaseForm from '../component/product/ProductPurchaseForm';
-import RecomendationSection from '../component/RecomendationSection';
-import MotifZoom from '../component/MotifZoom';
+import ProductPurchaseForm from '../components/product/ProductPurchaseForm';
+import RecomendationSection from '../components/RecomendationSection';
+import MotifZoom from '../components/MotifZoom';
 
 export default function ProductDetailPage({
   catalog = INITIAL_CATALOG,
@@ -41,7 +41,7 @@ export default function ProductDetailPage({
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover"
+            className="w-full h-full aspect-[3/4] object-cover"
           />
           <button
             type="button"

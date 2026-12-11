@@ -35,7 +35,7 @@ export default function MotifZoom({ product }) {
         <img
           src={zoomSrc}
           alt={`Perbesaran motif ${product.name}`}
-          className="w-full max-h-[780px] object-contain mx-auto rounded-2xl"
+          className="w-full max-h-[780px] aspect-[3/4] object-contain mx-auto rounded-2xl"
         />
       </div>
     </section>

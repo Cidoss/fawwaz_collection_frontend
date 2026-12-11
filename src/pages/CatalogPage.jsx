@@ -2,13 +2,17 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { INITIAL_CATALOG } from '../data/Catalog';
 import { CATALOG_GROUP_ORDER } from '../data/StoreContent';
-import ProductGrid from '../component/product/ProductGrid';
+import ProductGrid from '../components/product/ProductGrid';
+import AddProductForm from '../components/product/AddProductForm';
 
 export default function CatalogPage({
   category = 'wanita',
   catalog = INITIAL_CATALOG,
   favoriteIds = [],
   onToggleFavorite = () => {},
+  onAddProduct = () => {},
+  currentUser = null,
+  onRequestLogin = () => {},
 }) {
   const isWomen = category === 'wanita';
 
@@ -36,6 +40,25 @@ export default function CatalogPage({
         </p>
       </div>
 
+      {isWomen && (
+        currentUser ? (
+          <AddProductForm onAddProduct={onAddProduct} />
+        ) : (
+          <div className="rounded-2xl bg-bg-surface border border-border-subtle px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-text-secondary">
+              Login diperlukan untuk menambahkan produk ke katalog.
+            </p>
+            <button
+              type="button"
+              onClick={onRequestLogin}
+              className="h-11 px-5 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium transition-colors"
+            >
+              Login atau daftar
+            </button>
+          </div>
+        )
+      )}
+
       {!isWomen || groupedItems.length === 0 ? (
         <div className="rounded-3xl bg-bg-surface border border-border-subtle p-10 text-center space-y-4">
           <p className="font-display text-2xl text-text-primary">Belum ada data Produk</p>
@@ -58,9 +81,6 @@ export default function CatalogPage({
         <div className="space-y-12">
           {groupedItems.map((section) => (
             <section key={section.group} className="space-y-5">
-              <h2 className="font-display text-2xl sm:text-[28px] text-text-primary border-b border-border-subtle pb-3">
-                {section.group}
-              </h2>
               <ProductGrid
                 products={section.items}
                 favoriteIds={favoriteIds}
