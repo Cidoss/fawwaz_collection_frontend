@@ -22,9 +22,9 @@ Buka alamat yang ditampilkan Vite, biasanya `http://localhost:5173`.
 
 - Daftar produk disimpan sebagai array state di `App.jsx`.
 - Produk ditampilkan dengan `.map()` dan key berdasarkan ID produk.
-- Form terkontrol untuk menambah produk tersedia pada halaman Koleksi Wanita setelah login demo.
+- `AddProductForm.jsx` disimpan sebagai komponen terkontrol untuk pengembangan fitur admin. Form ini tidak ditampilkan di katalog publik.
 - Jika katalog kosong, halaman menampilkan pesan `Belum ada data Produk`.
-- Akun demo, produk tambahan, favorit, dan keranjang hanya tersimpan selama halaman terbuka. Data tersebut akan kembali ke kondisi awal setelah halaman dimuat ulang.
+- Akun demo, favorit, dan keranjang hanya tersimpan selama halaman terbuka. Data tersebut akan kembali ke kondisi awal setelah halaman dimuat ulang.
 
 Foto produk baru memakai foto contoh dari katalog. Ganti foto dengan gambar produk yang sesuai sebelum aplikasi dipublikasikan.
 

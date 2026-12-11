@@ -3,16 +3,12 @@ import { Link } from 'react-router-dom';
 import { INITIAL_CATALOG } from '../data/Catalog';
 import { CATALOG_GROUP_ORDER } from '../data/StoreContent';
 import ProductGrid from '../components/product/ProductGrid';
-import AddProductForm from '../components/product/AddProductForm';
 
 export default function CatalogPage({
   category = 'wanita',
   catalog = INITIAL_CATALOG,
   favoriteIds = [],
   onToggleFavorite = () => {},
-  onAddProduct = () => {},
-  currentUser = null,
-  onRequestLogin = () => {},
 }) {
   const isWomen = category === 'wanita';
 
@@ -39,25 +35,6 @@ export default function CatalogPage({
             : 'Kategori ini belum menampilkan daftar produk aktif. Silakan lihat koleksi wanita atau hubungi CS.'}
         </p>
       </div>
-
-      {isWomen && (
-        currentUser ? (
-          <AddProductForm onAddProduct={onAddProduct} />
-        ) : (
-          <div className="rounded-2xl bg-bg-surface border border-border-subtle px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-text-secondary">
-              Login diperlukan untuk menambahkan produk ke katalog.
-            </p>
-            <button
-              type="button"
-              onClick={onRequestLogin}
-              className="h-11 px-5 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium transition-colors"
-            >
-              Login atau daftar
-            </button>
-          </div>
-        )
-      )}
 
       {!isWomen || groupedItems.length === 0 ? (
         <div className="rounded-3xl bg-bg-surface border border-border-subtle p-10 text-center space-y-4">

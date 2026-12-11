@@ -25,7 +25,7 @@ function AppContent() {
   const navigate = useNavigate();
 
   // State Katalog (stok default = 10 per produk)
-  const [catalog, setCatalog] = useState(() =>
+  const [catalog] = useState(() =>
     INITIAL_CATALOG.map((item) => ({
       ...item,
       stock: item.stock ?? 10,
@@ -91,10 +91,6 @@ function AppContent() {
       ),
     [enrichedCartItems]
   );
-
-  const handleAddProduct = (newProduct) => {
-    setCatalog((prev) => [{ ...newProduct, stock: newProduct.stock ?? 10 }, ...prev]);
-  };
 
   const handleToggleFavorite = (variantId) => {
     const toggleFavorite = () =>
@@ -247,9 +243,6 @@ function AppContent() {
                 catalog={catalog}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={handleToggleFavorite}
-                onAddProduct={handleAddProduct}
-                currentUser={currentUser}
-                onRequestLogin={openLogin}
               />
             }
           />
