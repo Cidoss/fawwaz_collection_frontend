@@ -33,10 +33,4 @@ Foto produk baru memakai foto contoh dari katalog. Ganti foto dengan gambar prod
 ```bash
 npm run lint
 npm run build
-```
-
-## Sebelum mengumpulkan tugas
-
-- Pastikan riwayat GitHub berisi setidaknya dua commit.
-- Commit dan push perubahan akhir setelah diperiksa.
-- Ambil screenshot aplikasi pada `localhost:5173`, termasuk bukti tampilan awal dan interaksi akhir.
+``
