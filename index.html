@@ -5,9 +5,70 @@
     <link rel="icon" type="image/webp" href="/images/Logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fawwaz Collection | Katalog Batik</title>
+    <style>
+      body {
+        margin: 0;
+      }
+
+      .app-bootstrap-loading {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: #faf8f5;
+        color: #1c1c1c;
+        padding: 0 20px;
+        text-align: center;
+      }
+
+      .app-bootstrap-loading__spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #e2ddd7;
+        border-top-color: #9e472a;
+        border-radius: 50%;
+        animation: app-bootstrap-spin 800ms linear infinite;
+      }
+
+      .app-bootstrap-loading__message {
+        margin: 0;
+        font: 500 24px/1.25 Georgia, serif;
+      }
+
+      .app-bootstrap-loading__detail {
+        margin: 4px 0 0;
+        color: #6b625b;
+        font: 400 12px/1.5 system-ui, sans-serif;
+      }
+
+      @keyframes app-bootstrap-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-bootstrap-loading__spinner {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="app-bootstrap-loading" role="status" aria-live="polite">
+        <span class="app-bootstrap-loading__spinner" aria-hidden="true"></span>
+        <div>
+          <p class="app-bootstrap-loading__message">Memuat katalog dan referensi batik...</p>
+          <p class="app-bootstrap-loading__detail">
+            Mohon tunggu sebentar, sedang menyinkronkan data Fawwaz Collection
+          </p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

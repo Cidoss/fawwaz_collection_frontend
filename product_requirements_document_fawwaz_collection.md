@@ -23,8 +23,8 @@ Membangun aplikasi web _e-commerce_ mandiri yang berfungsi sebagai etalase digit
 
 ### 1.3 Sasaran Pengguna & Ruang Lingkup Fase
 
-- **Fase 1 (MVP Saat Ini — Pelanggan / Pembeli):** Tamu dapat melihat katalog dan detail produk. Untuk menyimpan favorit, menambahkan produk ke keranjang, atau memulai pembelian, pengguna harus login atau mendaftar. Setelah berhasil, aplikasi melanjutkan tindakan yang diminta. Pembeli dapat mengatur kuantitas pilihan dan berkonsultasi via WhatsApp sebelum pembayaran.
-- **Fase 2 (Pengembangan Lanjutan / Integrasi Backend):** **Pemilik Toko / Admin (Tante)** untuk mengelola stok secara _real-time_, memperbarui harga pasti, serta mengatur produk rekomendasi harian.
+- **Fase 1 (MVP Saat Ini — Pelanggan / Pembeli):** Tamu dapat melihat katalog dan detail produk. Untuk menyimpan favorit, menambahkan produk ke keranjang, atau memulai pembelian, pengguna harus login atau mendaftar. Setelah berhasil, aplikasi melanjutkan tindakan yang diminta. Pembeli dapat mengatur kuantitas pilihan dan berkonsultasi via WhatsApp sebelum pembayaran. Pembeli tidak dapat menambah atau mengelola produk katalog.
+- **Fase 2 (Pengembangan Lanjutan / Integrasi Backend):** **Pemilik Toko / Admin (Tante)** untuk menambah dan mengelola produk katalog, mengelola stok secara _real-time_, memperbarui harga pasti, serta mengatur produk rekomendasi harian.
 
 ---
 

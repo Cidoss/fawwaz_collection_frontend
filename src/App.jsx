@@ -11,6 +11,7 @@ import RegisterPopup from './components/RegisterPopUp';
 // Pages
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
+import CategoryInspirationPage from './pages/CategoryInspirationPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import SearchPage from './pages/SearchPage';
 import FavoritesPage from './pages/FavoritesPage';
@@ -25,7 +26,7 @@ function AppContent() {
   const navigate = useNavigate();
 
   // State Katalog (stok default = 10 per produk)
-  const [catalog, setCatalog] = useState(() =>
+  const [catalog] = useState(() =>
     INITIAL_CATALOG.map((item) => ({
       ...item,
       stock: item.stock ?? 10,
@@ -91,10 +92,6 @@ function AppContent() {
       ),
     [enrichedCartItems]
   );
-
-  const handleAddProduct = (newProduct) => {
-    setCatalog((prev) => [{ ...newProduct, stock: newProduct.stock ?? 10 }, ...prev]);
-  };
 
   const handleToggleFavorite = (variantId) => {
     const toggleFavorite = () =>
@@ -247,23 +244,20 @@ function AppContent() {
                 catalog={catalog}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={handleToggleFavorite}
-                onAddProduct={handleAddProduct}
-                currentUser={currentUser}
-                onRequestLogin={openLogin}
               />
             }
           />
           <Route
             path="/koleksi/pria"
-            element={<CatalogPage category="pria" catalog={catalog} />}
+            element={<CategoryInspirationPage category="pria" />}
           />
           <Route
             path="/koleksi/setelan"
-            element={<CatalogPage category="setelan" catalog={catalog} />}
+            element={<CategoryInspirationPage category="setelan" />}
           />
           <Route
             path="/koleksi/sarimbit"
-            element={<CatalogPage category="sarimbit" catalog={catalog} />}
+            element={<CategoryInspirationPage category="sarimbit" />}
           />
 
           <Route
@@ -276,7 +270,9 @@ function AppContent() {
                 onAddToCart={handleAddToCart}
               />
             }
-          />
+          >
+            <Route path="zoom" element={null} />
+          </Route>
 
           <Route
             path="/pencarian"
@@ -370,7 +366,7 @@ function AppContent() {
 
           <Route path="/bantuan" element={<InfoPage mode="bantuan" />} />
           <Route path="/menu" element={<InfoPage mode="menu" />} />
-          <Route path="/informasi" element={<InfoPage mode="bantuan" />} />
+          <Route path="/informasi" element={<InfoPage mode="legal" />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

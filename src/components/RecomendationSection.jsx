@@ -1,5 +1,6 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import ProductCard from './product/ProductCard';
 
 export default function RecommendationsSection({
@@ -7,12 +8,36 @@ export default function RecommendationsSection({
   favoriteIds = [],
   onToggleFavorite,
   title = 'Rekomendasi Hari Ini',
-  subtitle = 'Pilihan motif batik terfavorit yang baru turun di etalase toko',
+  subtitle = 'Pilihan motif batik dari koleksi Fawwaz Collection.',
   showHeaderEyebrow = true,
   layout = 'carousel',
 }) {
-  const displayedProducts =
-    layout === 'grid' ? products.slice(0, 5) : products.slice(0, 3);
+  const carouselRef = useRef(null);
+  const displayedProducts = products.slice(0, 5);
+
+  const scrollCarousel = (direction) => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+    const atStart = carousel.scrollLeft <= 1;
+    const atEnd = carousel.scrollLeft >= maxScroll - 1;
+    const gap = Number.parseFloat(window.getComputedStyle(carousel).columnGap) || 0;
+    const slideDistance =
+      (carousel.firstElementChild?.getBoundingClientRect().width || carousel.clientWidth * 0.9) +
+      gap;
+    const nextPosition = direction > 0
+      ? atEnd
+        ? 0
+        : Math.min(carousel.scrollLeft + slideDistance, maxScroll)
+      : atStart
+        ? maxScroll
+        : Math.max(carousel.scrollLeft - slideDistance, 0);
+    carousel.scrollTo({
+      left: nextPosition,
+      behavior: 'auto',
+    });
+  };
 
   return (
     <section
@@ -30,13 +55,35 @@ export default function RecommendationsSection({
           {subtitle && <p className="text-sm text-text-secondary mt-1.5">{subtitle}</p>}
         </div>
 
-        <Link
-          to="/koleksi/wanita"
-          className="text-xs font-medium text-brand-primary hover:text-brand-primary-hover inline-flex items-center gap-1 self-start sm:self-auto"
-        >
-          <span>Lihat Semua</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          <Link
+            to="/koleksi/wanita"
+            className="text-xs font-medium text-brand-primary hover:text-brand-primary-hover inline-flex items-center gap-1"
+          >
+            <span>Lihat Semua</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+          {layout === 'carousel' && displayedProducts.length > 3 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => scrollCarousel(-1)}
+                aria-label="Lihat rekomendasi sebelumnya"
+                className="w-11 h-11 rounded-full border border-border-subtle bg-bg-primary text-text-primary hover:border-brand-primary inline-flex items-center justify-center transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarousel(1)}
+                aria-label="Lihat rekomendasi berikutnya"
+                className="w-11 h-11 rounded-full border border-border-subtle bg-bg-primary text-text-primary hover:border-brand-primary inline-flex items-center justify-center transition-colors"
+              >
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {displayedProducts.length === 0 ? (
@@ -44,23 +91,40 @@ export default function RecommendationsSection({
           <p className="text-sm text-text-secondary">Belum ada produk rekomendasi.</p>
         </div>
       ) : (
-        <div
-          className={
-            layout === 'grid'
-              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5'
-              : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
-          }
-        >
-          {displayedProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              isFavorite={favoriteIds.includes(product.id)}
-              onToggleFavorite={onToggleFavorite}
-              variant="recommendation"
-            />
-          ))}
-        </div>
+        layout === 'grid' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            {displayedProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isFavorite={favoriteIds.includes(product.id)}
+                onToggleFavorite={onToggleFavorite}
+                variant="recommendation"
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            ref={carouselRef}
+            role="region"
+            aria-label={`${title}, ${displayedProducts.length} produk`}
+            className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto sm:gap-4 lg:gap-6"
+          >
+            {displayedProducts.map((product) => (
+              <div
+                key={product.id}
+                className="min-w-0 shrink-0 basis-[88%] snap-start sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-1rem)]"
+              >
+                <ProductCard
+                  product={product}
+                  isFavorite={favoriteIds.includes(product.id)}
+                  onToggleFavorite={onToggleFavorite}
+                  variant="recommendation"
+                />
+              </div>
+            ))}
+          </div>
+        )
       )}
     </section>
   );
