@@ -94,10 +94,10 @@ export default function Footer() {
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-white/60">
           <p>© 2026 Fawwaz Collection. Seluruh hak cipta dilindungi.</p>
           <div className="flex items-center gap-6">
-            <Link to="/informasi" className="hover:text-white transition-colors">
+            <Link to="/informasi#privasi" className="hover:text-white transition-colors">
               Kebijakan Privasi
             </Link>
-            <Link to="/informasi" className="hover:text-white transition-colors">
+            <Link to="/informasi#ketentuan" className="hover:text-white transition-colors">
               Syarat &amp; Ketentuan
             </Link>
           </div>

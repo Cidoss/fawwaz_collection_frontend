@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useMatch, useNavigate, useParams } from 'react-router-dom';
 import { Heart, Maximize2, ChevronDown } from 'lucide-react';
 import { INITIAL_CATALOG, formatRupiah } from '../data/Catalog';
 import { fetchProductDetail } from '../service/api';
@@ -15,6 +15,8 @@ export default function ProductDetailPage({
   onAddToCart = () => {},
 }) {
   const { variantId } = useParams();
+  const isZoomRoute = Boolean(useMatch('/produk/:variantId/zoom'));
+  const navigate = useNavigate();
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -23,7 +25,6 @@ export default function ProductDetailPage({
 
   const [selectedImage, setSelectedImage] = useState('');
   const [detailOpen, setDetailOpen] = useState(true);
-  const [isZoomOpen, setIsZoomOpen] = useState(false);
 
   const loadDetail = useCallback(async () => {
     setIsLoading(true);
@@ -36,7 +37,6 @@ export default function ProductDetailPage({
       setProduct(foundProduct);
       setRelatedProducts(related);
       setSelectedImage(foundProduct?.image || '');
-      setIsZoomOpen(false);
     } catch (err) {
       setError(err.message || 'Gagal memuat detail produk.');
     } finally {
@@ -82,7 +82,11 @@ export default function ProductDetailPage({
   );
 
   return (
-    <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12 space-y-16">
+    <>
+      <div
+        hidden={isZoomRoute}
+        className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12 space-y-16"
+      >
       <nav className="text-xs text-text-secondary flex items-center gap-2">
         <Link to="/" className="hover:text-text-primary">
           Beranda
@@ -106,7 +110,7 @@ export default function ProductDetailPage({
             />
             <button
               type="button"
-              onClick={() => setIsZoomOpen(true)}
+              onClick={() => navigate(`/produk/${product.id}/zoom`)}
               className="absolute bottom-4 right-4 h-10 px-4 rounded-full bg-bg-primary/90 border border-border-subtle text-xs font-medium text-text-primary inline-flex items-center gap-2 hover:border-brand-primary"
             >
               <Maximize2 className="w-3.5 h-3.5 text-brand-primary" />
@@ -214,9 +218,8 @@ export default function ProductDetailPage({
         />
       )}
 
-      {isZoomOpen && (
-        <MotifZoom product={product} onClose={() => setIsZoomOpen(false)} />
-      )}
     </div>
+    {isZoomRoute && <MotifZoom product={product} />}
+    </>
   );
 }
