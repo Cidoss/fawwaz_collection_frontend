@@ -11,7 +11,7 @@ export default function HeaderNavbar({
   const handleProtectedNavigation = (event) => {
     if (!currentUser) {
       event.preventDefault();
-      onRequestLogin();
+      onRequestLogin(event.currentTarget.getAttribute('href'));
     }
   };
 

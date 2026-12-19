@@ -64,14 +64,14 @@ export default function LoginPopup({
           type="button"
           onClick={onClose}
           aria-label="Tutup pop-up login"
-          className="absolute top-5 right-5 w-11 h-11 rounded-full bg-bg-primary border border-border-subtle hover:border-text-primary flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
+          className="absolute top-5 right-5 w-11 h-11 rounded-full bg-bg-primary border border-text-secondary hover:border-text-primary flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="space-y-1.5 pr-8">
           <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-primary">
-            AKUN PELANGGAN
+            AKUN FAWWAZ COLLECTION
           </p>
           <h2
             id="login-popup-title"
@@ -80,7 +80,7 @@ export default function LoginPopup({
             Login ke Akun
           </h2>
           <p className="text-xs text-text-secondary">
-            Masukkan username dan password Anda untuk melanjutkan. Akun demo hanya tersedia selama halaman ini terbuka.
+            Masukkan username dan password untuk melanjutkan.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export default function LoginPopup({
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Masukkan username"
-              className="w-full h-11 px-4 rounded-2xl bg-bg-primary border border-border-subtle text-sm focus:border-brand-primary"
+              className="w-full h-11 px-4 rounded-2xl bg-bg-primary border border-text-secondary text-sm focus:border-brand-primary"
             />
           </div>
 
@@ -115,7 +115,7 @@ export default function LoginPopup({
             <label htmlFor="login-password" className="block text-xs font-medium text-text-primary">
               Password
             </label>
-            <div className="relative">
+            <div className="flex">
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
@@ -123,13 +123,13 @@ export default function LoginPopup({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password"
-                className="w-full h-11 pl-4 pr-11 rounded-2xl bg-bg-primary border border-border-subtle text-sm focus:border-brand-primary"
+                className="min-w-0 flex-1 h-11 pl-4 rounded-l-2xl bg-bg-primary border border-text-secondary border-r-0 text-sm focus:border-brand-primary"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label="Tampilkan atau sembunyikan password"
-                className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-text-secondary hover:text-text-primary"
+                className="w-11 h-11 shrink-0 rounded-r-2xl bg-bg-primary border border-text-secondary border-l-0 inline-flex items-center justify-center text-text-secondary hover:text-text-primary"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

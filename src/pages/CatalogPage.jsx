@@ -110,6 +110,7 @@ export default function CatalogPage({
                 products={group.items}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={onToggleFavorite}
+                showGroupHeadings={false}
               />
             </section>
           ))}
