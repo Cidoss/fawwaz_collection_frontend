@@ -9,7 +9,7 @@ export default function InfoPage({ mode = 'menu' }) {
       <InfoPageLayout
         eyebrow="INFORMASI TOKO"
         title="Privasi & Ketentuan"
-        subtitle="Informasi berikut menjelaskan perilaku prototipe saat ini. Pemilik toko perlu mengonfirmasi kebijakan final sebelum situs digunakan sebagai layanan produksi."
+        subtitle="Informasi tentang penggunaan data, pemesanan, dan ketentuan layanan Fawwaz Collection."
         primaryCta={{ label: 'Hubungi CS', to: '/cs' }}
         secondaryLinks={[{ label: 'Kembali ke beranda', to: '/' }]}
       >
@@ -23,8 +23,8 @@ export default function InfoPage({ mode = 'menu' }) {
               Kebijakan Privasi
             </h2>
             <p className="text-sm text-text-secondary leading-relaxed">
-              Pada prototipe ini, data akun demo, favorit, dan keranjang disimpan sementara
-              di memori halaman. Data tersebut tidak dipertahankan setelah halaman dimuat ulang.
+              Informasi akun, favorit, dan keranjang digunakan selama sesi belanja Anda.
+              Data tersebut tidak disimpan setelah halaman dimuat ulang.
             </p>
             <p className="text-sm text-text-secondary leading-relaxed">
               Nama penerima, alamat, pilihan pengiriman, dan rincian pesanan dimasukkan ke
@@ -33,8 +33,8 @@ export default function InfoPage({ mode = 'menu' }) {
             </p>
             <p className="text-sm text-text-secondary leading-relaxed">
               Setelah pesan dikirim, pengelolaan percakapan mengikuti layanan WhatsApp dan
-              proses toko. Periode penyimpanan atau penghapusan data oleh toko belum
-              ditetapkan pada prototipe ini.
+              proses toko. Toko belum menetapkan periode penyimpanan atau penghapusan data
+              percakapan.
             </p>
           </section>
 

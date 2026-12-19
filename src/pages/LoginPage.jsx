@@ -15,13 +15,13 @@ export default function LoginPage({
         <div className="max-w-md mx-auto rounded-3xl bg-bg-surface border border-border-subtle p-6 sm:p-8 text-center space-y-5">
           <div className="space-y-1.5">
             <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-primary">
-              AKUN PELANGGAN
+              AKUN FAWWAZ COLLECTION
             </p>
             <h1 className="font-display text-3xl text-text-primary">
               Masuk atau Daftar Akun
             </h1>
             <p className="text-xs text-text-secondary">
-              Silakan login atau register terlebih dahulu untuk menyimpan favorit, keranjang, dan melanjutkan checkout.
+              Jelajahi katalog tanpa masuk. Login atau daftar untuk menyimpan favorit dan keranjang.
             </p>
           </div>
 
@@ -59,7 +59,7 @@ export default function LoginPage({
             Halo, {currentUser.username || currentUser.name}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary">
-            Akun demo, favorit, dan keranjang hanya tersedia selama halaman ini terbuka, lalu hilang saat halaman dimuat ulang.
+            Kelola produk favorit dan lanjutkan belanja Anda dari halaman ini.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export default function LoginPage({
             Favorit
           </Link>
           <Link to="/keranjang" className="text-brand-primary hover:underline">
-            Keranjang →
+            Keranjang
           </Link>
         </div>
       </div>

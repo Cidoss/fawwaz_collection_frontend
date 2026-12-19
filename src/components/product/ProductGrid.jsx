@@ -1,6 +1,11 @@
 import ProductCard from './ProductCard';
 
-export default function ProductGrid({ products, favoriteIds, onToggleFavorite }) {
+export default function ProductGrid({
+  products,
+  favoriteIds,
+  onToggleFavorite,
+  showGroupHeadings = true,
+}) {
   // Conditional rendering saat data kosong (Syarat Tugas Bab 6)
   if (!products || products.length === 0) {
     return (
@@ -26,6 +31,23 @@ export default function ProductGrid({ products, favoriteIds, onToggleFavorite })
   ];
   const allGroups = [...groupOrder, ...remainingGroups];
 
+  const renderGrid = (items) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {items.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          isFavorite={favoriteIds.includes(product.id)}
+          onToggleFavorite={onToggleFavorite}
+        />
+      ))}
+    </div>
+  );
+
+  if (!showGroupHeadings) {
+    return renderGrid(products);
+  }
+
   return (
     <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] space-y-16">
       {allGroups.map((groupName) => {
@@ -43,16 +65,7 @@ export default function ProductGrid({ products, favoriteIds, onToggleFavorite })
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {items.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isFavorite={favoriteIds.includes(product.id)}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              ))}
-            </div>
+            {renderGrid(items)}
           </section>
         );
       })}

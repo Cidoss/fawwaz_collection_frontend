@@ -1,9 +1,9 @@
 # Product Requirements Document (PRD)
 
 **Nama Proyek:** Fawwaz Collection — Web Aplikasi E-Commerce Katalog Batik  
-**Versi Dokumen:** 1.1 (MVP Fase 1 — Alur Pembeli)
+**Versi Dokumen:** 1.2 (MVP Fase 1: Alur Pelanggan dan Admin Demo)
 **Platform & Tech Stack:** React (Vite), JavaScript (JSX), Tailwind CSS, React Router  
-**Cakupan Desain:** 16 tampilan _desktop_ (1440 px) + 1 papan referensi komponen
+**Cakupan Aplikasi:** Etalase pelanggan dan panel admin demo
 
 ---
 
@@ -23,8 +23,9 @@ Membangun aplikasi web _e-commerce_ mandiri yang berfungsi sebagai etalase digit
 
 ### 1.3 Sasaran Pengguna & Ruang Lingkup Fase
 
-- **Fase 1 (MVP Saat Ini — Pelanggan / Pembeli):** Tamu dapat melihat katalog dan detail produk. Untuk menyimpan favorit, menambahkan produk ke keranjang, atau memulai pembelian, pengguna harus login atau mendaftar. Setelah berhasil, aplikasi melanjutkan tindakan yang diminta. Pembeli dapat mengatur kuantitas pilihan dan berkonsultasi via WhatsApp sebelum pembayaran. Pembeli tidak dapat menambah atau mengelola produk katalog.
-- **Fase 2 (Pengembangan Lanjutan / Integrasi Backend):** **Pemilik Toko / Admin (Tante)** untuk menambah dan mengelola produk katalog, mengelola stok secara _real-time_, memperbarui harga pasti, serta mengatur produk rekomendasi harian.
+- **Fase 1, pelanggan:** Pengunjung dapat melihat katalog dan detail produk tanpa login. Login dan registrasi memakai tampilan bersama. Akun pelanggan dapat menyimpan favorit dan menggunakan keranjang; setelah autentikasi, aplikasi melanjutkan aksi yang tertunda. Akun dan data pelanggan bersifat sementara di memori halaman, sehingga hilang saat halaman dimuat ulang.
+- **Fase 1, admin demo:** Akun pengelola demo yang didefinisikan di `src/service/adminStore.js` membuka `/admin`; akun hasil registrasi dan akun pelanggan membuka alur pelanggan. Admin dapat melihat ringkasan demo dan mengalokasikan stok varian ke ukuran melalui `/admin/stok`. Data admin dan sesi admin disimpan di `localStorage`. Fitur ini tidak memakai autentikasi server dan bukan pengelolaan toko produksi.
+- **Di luar cakupan saat ini:** Admin belum dapat membuat atau mengubah katalog, mengelola pesanan nyata, memperbarui harga, atau melihat data pelanggan lintas sesi. Integrasi backend, autentikasi produksi, stok real-time, dan operasional pesanan masuk fase lanjutan.
 
 ---
 
@@ -81,6 +82,9 @@ Aplikasi dibangun sebagai **Single Page Application (SPA)** menggunakan React Ro
 **Jalur Favorit dan Pembelian:**
 Tamu menekan aksi favorit atau pembelian → Modal login/registrasi → Setelah berhasil, aplikasi melanjutkan aksi yang tertunda. Untuk pembelian: `Detail Produk` → Pilih ukuran (`S–XXL`) dan jumlah (`+` / `-`) → `Keranjang (/keranjang)` → `Ringkasan (/ringkasan)` → `Konsultasi WhatsApp (/konsultasi)`.
 
+**Jalur Akun Bersama:**
+`/akun` memakai form login dan registrasi yang sama untuk pelanggan dan admin demo. Login dengan akun pengelola demo mengarahkan pengguna ke `/admin`; akun pelanggan mengarah ke area pelanggan. Route admin tanpa sesi admin mengarahkan pengguna ke form login bersama.
+
 Setelah login, header menampilkan sapaan **“Halo, `<nama pengguna>`”** di atas ikon pengguna.
 
 | No  | Rute Usulan               | Tampilan & Alur Interaksi                                                                                                                                                                                                                                                                                                                       |
@@ -95,12 +99,14 @@ Setelah login, header menampilkan sapaan **“Halo, `<nama pengguna>`”** di at
 | 8   | `/ringkasan`              | **Ringkasan Pesanan:** Tampilan _read-only_ daftar item, ukuran, jumlah, dan estimasi total sementara (dengan catatan konfirmasi toko). CTA _Konsultasikan Pesanan_ menuju `/konsultasi`; _Ubah Keranjang_ kembali ke `/keranjang`.                                                                                                             |
 | 9   | `/konsultasi`             | **Konsultasi Toko:** Menampilkan alamat **Lantai Dasar Blok H18 No. 3, Thamrin City**, jam buka **07.30 – 17.00 WIB**, daftar informasi yang perlu disiapkan pembeli, serta tombol aktif **Hubungi via WhatsApp (`+62 813-8178-7487`)** yang otomatis menyertakan daftar pesanan dari keranjang.                                                |
 | 10  | `/bantuan`                | **Bantuan:** Panduan ukuran (`S–XXL`), informasi pengiriman (**JNE & J&T Express**), panduan perawatan kain batik doby/toyobo, serta informasi pembayaran (**QRIS** & transfer via konfirmasi WA).                                                                                                                                              |
-| 11  | `/akun`                   | **Akun:** Tamu dapat login atau mendaftar. Setelah berhasil, header menampilkan sapaan **“Halo, `<nama pengguna>`”** di atas ikon pengguna. Pengguna yang sudah login dapat mengakses `/favorit`, `/keranjang`, `/koleksi/wanita`, dan `/`.                                                                                                                                                                                                    |
+| 11  | `/akun`                   | **Akun:** Tamu dapat login atau mendaftar melalui tampilan bersama. Akun admin demo menuju `/admin`; akun pelanggan menuju alur pelanggan. Data sesi, favorit, dan keranjang pelanggan hanya hidup selama halaman terbuka.                                                                                                                                                                                                 |
 | 12  | `/menu`                   | **Direktori Menu:** Peta navigasi lengkap seluruh halaman (Beranda, 4 Kategori, Konsultasi, Favorit, Keranjang, Akun, Bantuan).                                                                                                                                                                                                                 |
 | 13  | `/koleksi/pria`           | **Inspirasi Batik Pria:** Halaman editorial foto koleksi pria dengan CTA menuju `/konsultasi`, `/koleksi/wanita`, atau `/`.                                                                                                                                                                                                                     |
 | 14  | `/koleksi/setelan`        | **Inspirasi Setelan / One-Set:** Halaman editorial koleksi setelan dengan CTA menuju `/konsultasi`, `/koleksi/wanita`, atau `/`.                                                                                                                                                                                                                |
 | 15  | `/koleksi/sarimbit`       | **Inspirasi Sarimbit & Seragam:** Halaman editorial untuk pesanan keluarga/seragam dengan CTA menuju `/konsultasi`.                                                                                                                                                                                                                             |
 | 16  | `/informasi`              | **Privasi & Ketentuan:** Informasi penggunaan data pesanan untuk keperluan konsultasi WhatsApp dan ketentuan pemesanan toko.                                                                                                                                                                                                                    |
+| 17  | `/admin`                  | **Ringkasan Admin Demo:** Menampilkan metrik dari state demo, status alokasi stok, dan rekomendasi yang terbit. Navigasi yang tersedia menuju ringkasan dan matriks stok. State pesanan demo kosong sampai ada data yang tersedia.                                                                                                                      |
+| 18  | `/admin/stok`             | **Matriks Stok Admin Demo:** Menampilkan jumlah stok per varian dan ukuran S–XXL. Admin dapat mengalokasikan stok yang belum dibagi; validasi jumlah mencegah alokasi melebihi sisa. Perubahan disimpan di `localStorage` dan dapat dipulihkan ke data demo awal.                                                                                         |
 
 ---
 
@@ -124,14 +130,17 @@ Seluruh komponen dipisah di dalam direktori `src/components/` dengan pembagian _
     - `CartSummary`: Menampilkan ringkasan pesanan _read-only_ beserta estimasi total harga sementara sebelum dikonfirmasi via WhatsApp.
 11. **`ConsultationPanel.jsx` & `InfoPageLayout.jsx`**: _Layout_ bersama untuk halaman informasi, panduan bantuan (`/bantuan`), dan panel konsultasi (`/konsultasi`) yang merangkai pesan otomatis ke WhatsApp `+62 813-8178-7487`.
 12. **`Footer.jsx`**: Menampilkan tautan navigasi koleksi, bantuan, label metode pembayaran (**QRIS**), label kurir (**JNE, J&T Express**), alamat gerai Thamrin City, dan tautan informasi legal.
+13. **`AdminLayout`, `AdminDashboardPage`, `AdminStockPage`, dan `adminStore.js`**: Panel admin demo dengan navigasi aktif ke ringkasan dan matriks stok, state kosong/error, alokasi stok per ukuran, serta penyimpanan demo melalui `localStorage`.
 
 ### 5.2 Manajemen State di `App.jsx`
 
-- **`catalog`**: Array objek seluruh 19 produk/varian batik (disimpan sebagai sumber data tunggal).
+- **Katalog publik:** Varian berstatus `PUBLISHED` dari state admin menjadi sumber katalog yang terlihat pelanggan; data awal berasal dari `INITIAL_CATALOG`.
 - **`favoriteIds`**: Array berisi ID varian motif yang disimpan ke favorit (tanpa duplikasi).
 - **`cartLines`**: Array objek `{ variantId, size, quantity }`. Menggunakan kunci gabungan `variantId + size` sehingga pembeli bisa memesan motif yang sama dalam ukuran berbeda maupun menambah jumlah unit (`quantity`) lewat tombol `+`.
 - **Status autentikasi**: Menyimpan status login dan nama pengguna untuk mengatur akses favorit/keranjang serta menampilkan sapaan pada header.
 - **Aksi tertunda**: Menyimpan maksud aksi tamu (menyimpan favorit atau menambahkan produk ke keranjang) agar dapat dilanjutkan setelah login atau registrasi berhasil.
+- **State pelanggan:** Akun hasil registrasi, sesi pelanggan, favorit, dan keranjang berada di memori aplikasi dan tidak bertahan setelah reload.
+- **State admin demo:** Produk, alokasi stok, log demo, dan sesi admin dibaca serta disimpan di `localStorage` oleh `adminStore.js`. Pembacaan dilakukan sinkron; kegagalan baca/tulis ditampilkan sebagai error dengan tindakan pemulihan data demo.
 - **Derived State:** `cartCount` (total seluruh `quantity` di `cartLines`), `isCartEmpty`, dan `isFavoritesEmpty` dihitung langsung dari array sumber.
 
 ---
@@ -175,3 +184,7 @@ Konfigurasi pada `tailwind.config.js`:
 6. Mengurangi jumlah dari `1` ke `0` di keranjang akan menghapus item tersebut dan menampilkan tampilan kosong jika seluruh item dihapus.
 7. Menyimpan dan menghapus produk di `/favorit` berjalan tanpa duplikasi dan menampilkan pesan khusus saat kosong.
 8. Halaman `/ringkasan` menampilkan daftar motif, ukuran, jumlah, dan estimasi harga dengan akurat, lalu tombol konsultasi pada `/konsultasi` mengarahkan pembeli ke WhatsApp resmi **Fawwaz Collection (`+62 813-8178-7487`)** beserta rincian pesanan.
+9. Pengunjung dapat membuka katalog tanpa login. Login atau registrasi dari form bersama membedakan role: akun pengelola demo membuka `/admin`, sedangkan akun pelanggan tetap pada alur pelanggan.
+10. Aksi favorit dan tambah keranjang yang memicu form login dapat dilanjutkan setelah pelanggan berhasil login atau mendaftar. Jumlah keranjang tidak dapat melebihi stok varian.
+11. `/admin` dan `/admin/stok` hanya dapat dibuka dengan sesi admin demo. Admin dapat melihat state kosong atau error, mereset data demo yang rusak, dan mengalokasikan stok tanpa melebihi jumlah belum dialokasikan.
+12. Data admin tersimpan lokal di browser; sesi, akun, favorit, dan keranjang pelanggan tidak persisten setelah reload. Admin demo tidak dianggap sebagai autentikasi atau backend produksi.

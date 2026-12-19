@@ -1,14 +1,29 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { INITIAL_CATALOG } from './data/Catalog';
+import { useMemo, useRef, useState } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 
-// Layout & Pop-up Components
+// Data & Store
+import {
+  ADMIN_DEMO_ACCOUNTS,
+  loadAdminState,
+  saveAdminState,
+  resetAdminState,
+  allocateSkuStock,
+} from './service/adminStore';
+
+// Layout Pelanggan
 import HeaderNavbar from './components/layout/HeaderNavbar';
 import Footer from './components/layout/Footer';
 import LoginPopup from './components/loginPopUp';
 import RegisterPopup from './components/RegisterPopUp';
 
-// Pages
+// Halaman Pelanggan
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import CategoryInspirationPage from './pages/CategoryInspirationPage';
@@ -16,129 +31,160 @@ import ProductDetailPage from './pages/ProductDetailPage';
 import SearchPage from './pages/SearchPage';
 import FavoritesPage from './pages/FavoritesPage';
 import CartPage from './pages/CartPage';
+import OrderSummaryPage from './pages/OrderSummaryPage';
 import CheckoutPage from './pages/CheckoutPage';
 import CSPage from './pages/CSPage';
 import LoginPage from './pages/LoginPage';
-import OrderSummaryPage from './pages/OrderSummaryPage';
 import InfoPage from './pages/InfoPage';
+
+// Layout & Halaman Admin
+import AdminLayout from './components/admin/adminLayout';
+import AdminDashboardPage from './pages/admin/adminDashboardPage';
+import AdminStockPage from './pages/admin/adminStockPage';
+
+function StoreLayout({
+  cartCount,
+  favoriteCount,
+  currentUser,
+  onRequestLogin,
+  children,
+}) {
+  return (
+    <div className="min-h-screen flex flex-col justify-between bg-bg-primary text-text-primary">
+      <HeaderNavbar
+        cartCount={cartCount}
+        favoriteCount={favoriteCount}
+        currentUser={currentUser}
+        onRequestLogin={onRequestLogin}
+      />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+}
 
 function AppContent() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // State Katalog (stok default = 10 per produk)
-  const [catalog] = useState(() =>
-    INITIAL_CATALOG.map((item) => ({
-      ...item,
-      stock: item.stock ?? 10,
-    }))
-  );
+  // Sumber data admin dan etalase pelanggan
+  const [adminState, setAdminState] = useState(() => loadAdminState());
 
+  // State interaksi pelanggan
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [cartLines, setCartLines] = useState([]);
   const [users, setUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
-  const [authMode, setAuthMode] = useState(null);
+  const [authModeOverride, setAuthModeOverride] = useState(null);
+  const [authDismissed, setAuthDismissed] = useState(false);
   const pendingActionRef = useRef(null);
+  const pendingPathRef = useRef(null);
 
-  const openLogin = useCallback(() => setAuthMode('login'), []);
-  const openRegister = useCallback(() => setAuthMode('register'), []);
+  const requiresLogin =
+    location.pathname === '/akun' &&
+    (location.state?.from ||
+      new URLSearchParams(location.search).get('auth') === 'login');
+  const authMode = authDismissed
+    ? null
+    : authModeOverride || (requiresLogin ? 'login' : null);
 
-  const finishAuthentication = useCallback((user) => {
-    setCurrentUser(user);
-    setAuthMode(null);
-    const pendingAction = pendingActionRef.current;
-    pendingActionRef.current = null;
-    pendingAction?.();
-  }, []);
+  const updateAdminState = (nextState) => {
+    if (nextState.dataError) {
+      setAdminState(nextState);
+      return;
+    }
+    saveAdminState(nextState);
+    setAdminState(nextState);
+  };
+
+  // Katalog publik hanya menampilkan varian yang berstatus PUBLISHED
+  const publicCatalog = useMemo(
+    () => adminState.products.filter((item) => item.status === 'PUBLISHED'),
+    [adminState.products]
+  );
+
+  const cartCount = useMemo(
+    () => cartLines.reduce((sum, item) => sum + item.quantity, 0),
+    [cartLines]
+  );
+
+  const handleRequestLogin = (nextPath) => {
+    if (nextPath) pendingPathRef.current = nextPath;
+    setAuthDismissed(false);
+    setAuthModeOverride('login');
+  };
+
+  const handleRequestRegister = () => {
+    setAuthDismissed(false);
+    setAuthModeOverride('register');
+  };
 
   const closeAuthentication = () => {
     pendingActionRef.current = null;
-    setAuthMode(null);
+    pendingPathRef.current = null;
+    setAuthModeOverride(null);
+    setAuthDismissed(true);
   };
 
-  const handleLogout = () => {
+  const finishAuthentication = (user) => {
+    setAuthModeOverride(null);
+    setAuthDismissed(true);
+
+    if (user.role === 'OWNER' || user.role === 'ADMIN') {
+      pendingActionRef.current = null;
+      pendingPathRef.current = null;
+      updateAdminState({ ...adminState, sessionUser: user });
+      navigate('/admin', { replace: true });
+      return;
+    }
+
+    setCurrentUser(user);
+    const pendingAction = pendingActionRef.current;
+    const pendingPath = pendingPathRef.current || location.state?.from;
+    pendingActionRef.current = null;
+    pendingPathRef.current = null;
+
+    if (pendingAction) {
+      pendingAction();
+    } else if (pendingPath && !pendingPath.startsWith('/admin')) {
+      navigate(pendingPath);
+    } else {
+      navigate('/akun');
+    }
+  };
+
+  const finishRegistration = (registeredUser) => {
+    const account = { ...registeredUser, role: 'CUSTOMER' };
+    setUsers((previous) => [...previous, account]);
+    const { password: _password, ...safeUser } = account;
+    finishAuthentication(safeUser);
+  };
+
+  const handleCustomerLogout = () => {
     setCurrentUser(null);
     setFavoriteIds([]);
     setCartLines([]);
     pendingActionRef.current = null;
+    pendingPathRef.current = null;
   };
 
-  const cartCount = useMemo(
-    () => cartLines.reduce((total, line) => total + line.quantity, 0),
-    [cartLines]
-  );
-
-  const enrichedCartItems = useMemo(
-    () =>
-      cartLines
-        .map((line) => {
-          const product = catalog.find((item) => item.id === line.variantId);
-          if (!product) return null;
-          return {
-            product,
-            size: line.size,
-            quantity: line.quantity,
-          };
-        })
-        .filter(Boolean),
-    [cartLines, catalog]
-  );
-
-  const subtotalEstimate = useMemo(
-    () =>
-      enrichedCartItems.reduce(
-        (sum, item) => sum + item.product.price * item.quantity,
-        0
-      ),
-    [enrichedCartItems]
-  );
-
+  // --- Handler Pelanggan ---
   const handleToggleFavorite = (variantId) => {
-    const toggleFavorite = () =>
+    const toggleFavorite = () => {
       setFavoriteIds((prev) =>
         prev.includes(variantId)
           ? prev.filter((id) => id !== variantId)
           : [...prev, variantId]
       );
+    };
 
     if (!currentUser) {
       pendingActionRef.current = toggleFavorite;
-      openLogin();
+      handleRequestLogin();
       return;
     }
 
     toggleFavorite();
-  };
-
-  const applyAddToCart = (variantId, size = 'M', quantity = 1) => {
-    const product = catalog.find((item) => item.id === variantId);
-    const maxStock = product?.stock ?? 10;
-
-    const existingTotalForProduct = cartLines
-      .filter((line) => line.variantId === variantId)
-      .reduce((sum, line) => sum + line.quantity, 0);
-
-    const remainingStock = Math.max(0, maxStock - existingTotalForProduct);
-
-    if (quantity > remainingStock) {
-      alert(`Produk ${product?.name || 'ini'} hanya tersisa ${remainingStock}`);
-      return false;
-    }
-
-    setCartLines((prev) => {
-      const idx = prev.findIndex(
-        (line) => line.variantId === variantId && line.size === size
-      );
-      if (idx === -1) return [...prev, { variantId, size, quantity }];
-
-      return prev.map((line, index) =>
-        index === idx
-          ? { ...line, quantity: line.quantity + quantity }
-          : line
-      );
-    });
-
-    return true;
   };
 
   const handleAddToCart = (variantIdOrPayload, sizeArg = 'M', quantityArg = 1) => {
@@ -148,21 +194,48 @@ function AppContent() {
         : { variantId: variantIdOrPayload, size: sizeArg, quantity: quantityArg };
 
     const { variantId, size = 'M', quantity = 1 } = payload;
+
     const addToCart = () => {
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        alert('Jumlah pembelian minimal 1');
+      const product = adminState.products.find((item) => item.id === variantId);
+      if (!product) {
+        window.alert('Produk tidak ditemukan.');
         return;
       }
 
-      const ok = applyAddToCart(variantId, size, quantity);
-      if (ok) {
-        navigate('/keranjang');
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        window.alert('Jumlah pembelian minimal 1.');
+        return;
       }
+
+      const quantityInCart = cartLines
+        .filter((line) => line.variantId === variantId)
+        .reduce((sum, line) => sum + line.quantity, 0);
+      const maxStock = product.stock ?? 10;
+
+      if (quantityInCart + quantity > maxStock) {
+        window.alert(`Produk ${product.name} hanya tersisa ${Math.max(0, maxStock - quantityInCart)}.`);
+        return;
+      }
+
+      setCartLines((previous) => {
+        const idx = previous.findIndex(
+          (line) => line.variantId === variantId && line.size === size
+        );
+        if (idx > -1) {
+          return previous.map((line, index) =>
+            index === idx
+              ? { ...line, quantity: line.quantity + quantity }
+              : line
+          );
+        }
+        return [...previous, { variantId, size, quantity }];
+      });
+      navigate('/keranjang');
     };
 
     if (!currentUser) {
       pendingActionRef.current = addToCart;
-      openLogin();
+      handleRequestLogin();
       return;
     }
 
@@ -175,16 +248,17 @@ function AppContent() {
       return;
     }
 
-    const product = catalog.find((item) => item.id === variantId);
-    const maxStock = product?.stock ?? 10;
-
-    const otherSizesTotal = cartLines
+    const product = adminState.products.find((item) => item.id === variantId);
+    const quantityInOtherSizes = cartLines
       .filter((line) => line.variantId === variantId && line.size !== size)
       .reduce((sum, line) => sum + line.quantity, 0);
+    const availableForSize = Math.max(
+      0,
+      (product?.stock ?? 10) - quantityInOtherSizes
+    );
 
-    const allowedForThisSize = Math.max(0, maxStock - otherSizesTotal);
-    if (nextQty > allowedForThisSize) {
-      alert(`Produk ${product?.name || 'ini'} hanya tersisa ${allowedForThisSize}`);
+    if (nextQty > availableForSize) {
+      window.alert(`Stok yang tersedia untuk produk ini hanya ${availableForSize}.`);
       return;
     }
 
@@ -199,200 +273,317 @@ function AppContent() {
 
   const handleRemoveLine = (variantId, size) => {
     setCartLines((prev) =>
-      prev.filter(
-        (line) => !(line.variantId === variantId && line.size === size)
-      )
+      prev.filter((line) => !(line.variantId === variantId && line.size === size))
     );
   };
 
-  const accountPage = (
-    <LoginPage
+  const handleClearCart = () => {
+    setCartLines([]);
+  };
+
+  // --- Handler Admin ---
+  const handleAdminLogout = () => {
+    updateAdminState({ ...adminState, sessionUser: null });
+    navigate('/akun');
+  };
+
+  const handleRestoreAdminData = () => {
+    try {
+      setAdminState(resetAdminState());
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Data pengelola gagal dipulihkan.';
+      setAdminState((previous) => ({ ...previous, dataError: message }));
+    }
+  };
+
+  const handleAllocateStock = (variantId, allocations) => {
+    if (adminState.dataError) {
+      throw new Error('Pulihkan data sebelum mengubah stok.');
+    }
+
+    const nextState = allocateSkuStock(adminState, {
+      variantId,
+      allocations,
+      actor: adminState.sessionUser,
+    });
+    updateAdminState(nextState);
+  };
+
+  // Helper pembungkus layout toko agar kode Route tetap ringkas
+  const withStoreLayout = (element) => (
+    <StoreLayout
+      cartCount={cartCount}
+      favoriteCount={favoriteIds.length}
       currentUser={currentUser}
-      onLogout={handleLogout}
-      onOpenLogin={openLogin}
-      onOpenRegister={openRegister}
-    />
+      onRequestLogin={handleRequestLogin}
+    >
+      {element}
+    </StoreLayout>
   );
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-bg-primary text-text-primary">
-      <HeaderNavbar
-        cartCount={cartCount}
-        favoriteCount={favoriteIds.length}
-        currentUser={currentUser}
-        onRequestLogin={openLogin}
-      />
+    <>
+      <Routes>
+        {/* ======================== AREA ADMIN ======================== */}
+        <Route
+          path="/admin/login"
+          element={<Navigate to="/akun?auth=login" replace />}
+        />
 
-      <main className="flex-1">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                catalog={catalog}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={handleToggleFavorite}
+        <Route
+          path="/admin/*"
+          element={
+            !adminState.sessionUser ? (
+              <Navigate
+                to="/akun?auth=login"
+                state={{ from: location.pathname }}
+                replace
               />
-            }
-          />
-
-          <Route
-            path="/koleksi/wanita"
-            element={
-              <CatalogPage
-                category="wanita"
-                catalog={catalog}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={handleToggleFavorite}
-              />
-            }
-          />
-          <Route
-            path="/koleksi/pria"
-            element={<CategoryInspirationPage category="pria" />}
-          />
-          <Route
-            path="/koleksi/setelan"
-            element={<CategoryInspirationPage category="setelan" />}
-          />
-          <Route
-            path="/koleksi/sarimbit"
-            element={<CategoryInspirationPage category="sarimbit" />}
-          />
-
-          <Route
-            path="/produk/:variantId"
-            element={
-              <ProductDetailPage
-                catalog={catalog}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={handleToggleFavorite}
-                onAddToCart={handleAddToCart}
-              />
-            }
-          >
-            <Route path="zoom" element={null} />
-          </Route>
-
-          <Route
-            path="/pencarian"
-            element={
-              <SearchPage
-                catalog={catalog}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={handleToggleFavorite}
-              />
-            }
-          />
-
-          <Route
-            path="/favorit"
-            element={
-              currentUser
-                ? (
-                  <FavoritesPage
-                    catalog={catalog}
-                    favoriteIds={favoriteIds}
-                    onToggleFavorite={handleToggleFavorite}
+            ) : (
+              <AdminLayout
+                title="Panel Pengelola"
+                subtitle="Pantau ringkasan toko dan atur alokasi stok per ukuran."
+                currentUser={adminState.sessionUser}
+                dataError={adminState.dataError}
+                onRestoreData={handleRestoreAdminData}
+                onLogout={handleAdminLogout}
+              >
+                <Routes>
+                  <Route
+                    index
+                    element={
+                      <AdminDashboardPage
+                        adminState={adminState}
+                        customerCount={users.length}
+                      />
+                    }
                   />
-                )
-                : accountPage
-            }
-          />
-
-          <Route
-            path="/keranjang"
-            element={
-              currentUser
-                ? (
-                  <CartPage
-                    catalog={catalog}
-                    cartLines={cartLines}
-                    onUpdateQuantity={handleUpdateQuantity}
-                    onRemoveLine={handleRemoveLine}
+                  <Route
+                    path="stok"
+                    element={
+                      <AdminStockPage
+                        adminState={adminState}
+                        onAllocateStock={handleAllocateStock}
+                      />
+                    }
                   />
-                )
-                : accountPage
-            }
-          />
+                  <Route path="*" element={<Navigate to="/admin" replace />} />
+                </Routes>
+              </AdminLayout>
+            )
+          }
+        />
 
-          <Route
-            path="/ringkasan"
-            element={
-              currentUser
-                ? (
-                  <OrderSummaryPage
-                    catalog={catalog}
-                    cartLines={cartLines}
-                  />
-                )
-                : accountPage
-            }
-          />
+        {/* ====================== AREA PELANGGAN ====================== */}
+        <Route
+          path="/"
+          element={withStoreLayout(
+            <HomePage
+              catalog={publicCatalog}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          )}
+        />
 
-          <Route
-            path="/checkout"
-            element={
-              currentUser
-                ? (
-                  <CheckoutPage
-                    catalog={catalog}
-                    cartLines={cartLines}
-                    currentUser={currentUser}
-                  />
-                )
-                : accountPage
-            }
-          />
+        {/* Koleksi */}
+        <Route
+          path="/koleksi/wanita"
+          element={withStoreLayout(
+            <CatalogPage
+              category="wanita"
+              catalog={publicCatalog}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          )}
+        />
+        <Route
+          path="/koleksi/pria"
+          element={withStoreLayout(<CategoryInspirationPage category="pria" />)}
+        />
+        <Route
+          path="/koleksi/setelan"
+          element={withStoreLayout(<CategoryInspirationPage category="setelan" />)}
+        />
+        <Route
+          path="/koleksi/sarimbit"
+          element={withStoreLayout(<CategoryInspirationPage category="sarimbit" />)}
+        />
 
-          <Route
-            path="/cs"
-            element={
-              <CSPage
-                catalog={catalog}
-                cartLines={cartLines}
-                cartItems={enrichedCartItems}
-                totalEstimate={subtotalEstimate}
-                currentUser={currentUser}
+        {/* Detail Produk */}
+        <Route
+          path="/produk/:variantId"
+          element={withStoreLayout(
+            <ProductDetailPage
+              catalog={publicCatalog}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+              onAddToCart={handleAddToCart}
+            />
+          )}
+        />
+        <Route
+          path="/produk/:variantId/zoom"
+          element={withStoreLayout(
+            <ProductDetailPage
+              catalog={publicCatalog}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+              onAddToCart={handleAddToCart}
+              initialZoom
+            />
+          )}
+        />
+
+        {/* Pencarian & Favorit */}
+        <Route
+          path="/pencarian"
+          element={withStoreLayout(
+            <SearchPage
+              catalog={publicCatalog}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          )}
+        />
+        <Route
+          path="/favorit"
+          element={
+            currentUser ? (
+              withStoreLayout(
+                <FavoritesPage
+                  catalog={publicCatalog}
+                  favoriteIds={favoriteIds}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              )
+            ) : (
+              <Navigate
+                to="/akun"
+                state={{ from: location.pathname }}
+                replace
               />
-            }
-          />
-          <Route path="/konsultasi" element={<Navigate to="/cs" replace />} />
+            )
+          }
+        />
 
-          <Route
-            path="/akun"
-            element={accountPage}
-          />
+        {/* Keranjang, Ringkasan & Checkout */}
+        <Route
+          path="/keranjang"
+          element={
+            currentUser ? (
+              withStoreLayout(
+                <CartPage
+                  catalog={publicCatalog}
+                  cartLines={cartLines}
+                  onUpdateQuantity={handleUpdateQuantity}
+                  onRemoveLine={handleRemoveLine}
+                />
+              )
+            ) : (
+              <Navigate
+                to="/akun"
+                state={{ from: location.pathname }}
+                replace
+              />
+            )
+          }
+        />
+        <Route
+          path="/ringkasan"
+          element={
+            currentUser ? (
+              withStoreLayout(
+                <OrderSummaryPage catalog={publicCatalog} cartLines={cartLines} />
+              )
+            ) : (
+              <Navigate
+                to="/akun"
+                state={{ from: location.pathname }}
+                replace
+              />
+            )
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            currentUser ? (
+              withStoreLayout(
+                <CheckoutPage
+                  catalog={publicCatalog}
+                  cartLines={cartLines}
+                  currentUser={currentUser}
+                  onClearCart={handleClearCart}
+                />
+              )
+            ) : (
+              <Navigate
+                to="/akun"
+                state={{ from: location.pathname }}
+                replace
+              />
+            )
+          }
+        />
 
-          <Route path="/bantuan" element={<InfoPage mode="bantuan" />} />
-          <Route path="/menu" element={<InfoPage mode="menu" />} />
-          <Route path="/informasi" element={<InfoPage mode="legal" />} />
+        {/* CS, Konsultasi & Akun */}
+        <Route
+          path="/cs"
+          element={withStoreLayout(
+            <CSPage
+              catalog={publicCatalog}
+              cartLines={cartLines}
+              currentUser={currentUser}
+            />
+          )}
+        />
+        <Route path="/konsultasi" element={<Navigate to="/cs" replace />} />
+        <Route
+          path="/akun"
+          element={
+            adminState.sessionUser ? (
+              <Navigate to="/admin" replace />
+            ) : (
+              withStoreLayout(
+                <LoginPage
+                  currentUser={currentUser}
+                  onLogout={handleCustomerLogout}
+                  onOpenLogin={() => handleRequestLogin()}
+                  onOpenRegister={handleRequestRegister}
+                />
+              )
+            )
+          }
+        />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-
-      <Footer />
+        {/* Halaman Informasi & Fallback */}
+        <Route path="/bantuan" element={withStoreLayout(<InfoPage mode="bantuan" />)} />
+        <Route
+          path="/informasi"
+          element={withStoreLayout(<InfoPage mode="legal" />)}
+        />
+        <Route path="/menu" element={withStoreLayout(<InfoPage mode="menu" />)} />
+        <Route path="*" element={withStoreLayout(<InfoPage mode="menu" />)} />
+      </Routes>
 
       <LoginPopup
         isOpen={authMode === 'login'}
         onClose={closeAuthentication}
-        onSwitchToRegister={openRegister}
-        users={users}
+        onSwitchToRegister={handleRequestRegister}
+        users={[...users, ...ADMIN_DEMO_ACCOUNTS]}
         onLoginSuccess={finishAuthentication}
       />
       <RegisterPopup
         isOpen={authMode === 'register'}
         onClose={closeAuthentication}
-        onSwitchToLogin={openLogin}
-        users={users}
-        onRegisterSuccess={(user) => {
-          setUsers((previousUsers) => [...previousUsers, user]);
-          const { password: _password, ...safeUser } = user;
-          finishAuthentication(safeUser);
-        }}
+        onSwitchToLogin={() => handleRequestLogin()}
+        users={[...users, ...ADMIN_DEMO_ACCOUNTS]}
+        onRegisterSuccess={finishRegistration}
       />
-    </div>
+    </>
   );
 }
 
