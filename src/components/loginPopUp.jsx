@@ -6,13 +6,13 @@ export default function LoginPopup({
   isOpen = false,
   onClose = () => {},
   onSwitchToRegister = () => {},
-  users = [],
-  onLoginSuccess = () => {},
+  onLogin = async () => {},
 }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -26,24 +26,19 @@ export default function LoginPopup({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
-
-    const cleanUsername = username.trim();
-    const matchedUser = users.find(
-      (u) =>
-        u.username.toLowerCase() === cleanUsername.toLowerCase() &&
-        u.password === password
-    );
-
-    if (!matchedUser) {
-      setErrorMsg('Login ditolak. Username atau password tidak sesuai.');
-      return;
+    setIsSubmitting(true);
+    try {
+      // password dicek pakai bcrypt di server
+      await onLogin(username.trim(), password);
+    } catch (error) {
+      // 401 salah login, 429 kebanyakan percobaan, atau server mati
+      setErrorMsg(error.message || 'Login gagal. Silakan coba lagi.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const { password: _ignored, ...safeUser } = matchedUser;
-    onLoginSuccess(safeUser);
   };
 
   return (
@@ -138,9 +133,10 @@ export default function LoginPopup({
 
           <button
             type="submit"
-            className="w-full h-[50px] rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium transition-colors"
+            disabled={isSubmitting}
+            className="w-full h-[50px] rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium transition-colors disabled:opacity-60"
           >
-            Login
+            {isSubmitting ? 'Memeriksa...' : 'Login'}
           </button>
 
           {/* Klik langsung pindah ke RegisterPopup tanpa syarat login */}

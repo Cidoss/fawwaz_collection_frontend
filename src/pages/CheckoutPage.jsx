@@ -21,7 +21,7 @@ export default function CheckoutPage({
   const [submitError, setSubmitError] = useState('');
   const [createdOrder, setCreatedOrder] = useState(null);
 
-  // Estimasi di layar. Total resmi dihitung ulang oleh server saat pesanan disimpan.
+  // cuma estimasi, total resmi dihitung server
   const subtotal = useMemo(
     () =>
       cartLines.reduce((sum, line) => {
@@ -68,7 +68,7 @@ export default function CheckoutPage({
     }
   };
 
-  // Pesanan sudah tersimpan di database: tampilkan nomor pesanan & tombol WhatsApp
+  // pesanan udah tersimpan, tampilkan nomor & tombol WA
   if (createdOrder) {
     return (
       <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-16">

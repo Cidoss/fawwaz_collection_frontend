@@ -1,24 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatRupiah } from '../../data/Catalog';
-import { fetchAllProducts, fetchOrderStats, fetchProductStats } from '../../service/api';
+import {
+  fetchAllProducts,
+  fetchOrderStats,
+  fetchProductStats,
+  fetchUsers,
+} from '../../service/api';
 import { PageError, PageLoading } from '../../components/PageAsyncState';
 
-export default function AdminDashboardPage({ customerCount = 0 }) {
+export default function AdminDashboardPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
   const loadDashboard = useCallback(async () => {
     setError('');
     try {
-      const [productStats, orderStats, products] = await Promise.all([
+      const [productStats, orderStats, products, customers] = await Promise.all([
         fetchProductStats(),
         fetchOrderStats(),
         fetchAllProducts('PUBLISHED'),
+        fetchUsers('CUSTOMER'),
       ]);
       setData({
         productStats,
         orderStats,
+        customerCount: customers.length,
         recommended: products.filter((p) => p.isRecommended),
       });
     } catch (err) {
@@ -33,7 +40,7 @@ export default function AdminDashboardPage({ customerCount = 0 }) {
   if (error) return <PageError title="Gagal Memuat Ringkasan" error={error} onRetry={loadDashboard} />;
   if (!data) return <PageLoading message="Memuat ringkasan toko..." />;
 
-  const { productStats, orderStats, recommended } = data;
+  const { productStats, orderStats, recommended, customerCount } = data;
 
   const cards = [
     { label: 'Omzet Produk (Selesai)', value: formatRupiah(orderStats.productRevenue) },

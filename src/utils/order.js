@@ -1,8 +1,6 @@
-// Fungsi murni terkait pesanan (mudah diuji di Tugas 12).
-
 import { formatRupiah } from '../data/Catalog';
 
-/** Pesan WhatsApp konfirmasi pesanan, memakai data resmi dari server (nomor & total). */
+/** pesan WA konfirmasi pakai nomor & total dari server */
 export function buildOrderWhatsAppMessage(order, storeName) {
   const itemLines = order.items.map(
     (item) =>
@@ -40,7 +38,7 @@ export const ORDER_STATUS_META = {
   DIBATALKAN: { label: 'Dibatalkan', className: 'bg-red-50 text-red-800 border-red-200' },
 };
 
-/** Langkah berikutnya yang boleh dipilih admin (sama dengan aturan di backend). */
+/** status berikutnya yang boleh dipilih admin */
 export const NEXT_ORDER_STATUS = {
   BARU: ['DIPROSES', 'DIBATALKAN'],
   DIPROSES: ['DIKIRIM', 'DIBATALKAN'],

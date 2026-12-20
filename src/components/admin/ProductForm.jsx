@@ -27,13 +27,18 @@ export default function ProductForm({
   product = null,
   imageOptions = [],
   isSaving = false,
+  canEditCostPrice = true,
   error = '',
   onSubmit,
   onCancel,
 }) {
   const isEdit = Boolean(product);
   const [values, setValues] = useState(() => toFormValues(product));
-  const original = useMemo(() => toProductPayload(toFormValues(product)), [product]);
+  const payloadOptions = { includeCostPrice: canEditCostPrice };
+  const original = useMemo(
+    () => toProductPayload(toFormValues(product), { includeCostPrice: canEditCostPrice }),
+    [product, canEditCostPrice]
+  );
 
   const set = (key) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
@@ -42,7 +47,7 @@ export default function ProductForm({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const payload = toProductPayload(values);
+    const payload = toProductPayload(values, payloadOptions);
     onSubmit(isEdit ? diffPayload(original, payload) : payload);
   };
 
@@ -97,9 +102,11 @@ export default function ProductForm({
         <Field id="pf-price" label="Harga jual (Rp)" hint="Minimal Rp50.000">
           <input id="pf-price" type="number" required min={50000} step={1000} value={values.price} onChange={set('price')} className={inputClass} />
         </Field>
-        <Field id="pf-cost" label="Harga modal (Rp, opsional)">
-          <input id="pf-cost" type="number" min={0} step={1000} value={values.costPrice} onChange={set('costPrice')} className={inputClass} />
-        </Field>
+        {canEditCostPrice && (
+          <Field id="pf-cost" label="Harga modal (Rp, opsional)" hint="Hanya terlihat oleh Owner">
+            <input id="pf-cost" type="number" min={0} step={1000} value={values.costPrice} onChange={set('costPrice')} className={inputClass} />
+          </Field>
+        )}
         <Field
           id="pf-stock"
           label="Stok total (pcs)"

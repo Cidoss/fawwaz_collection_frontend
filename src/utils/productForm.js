@@ -1,5 +1,3 @@
-// Fungsi murni untuk form produk admin (mudah diuji di Tugas 12).
-
 import { CATALOG_GROUP_ORDER } from '../data/StoreContent';
 
 export const PRODUCT_STATUS_OPTIONS = [
@@ -47,8 +45,8 @@ export function toFormValues(product) {
   };
 }
 
-/** Mengubah isi form menjadi body request sesuai DTO backend. */
-export function toProductPayload(values) {
+/** ubah isi form jadi body request */
+export function toProductPayload(values, { includeCostPrice = true } = {}) {
   const payload = {
     name: values.name.trim(),
     group: values.group,
@@ -58,8 +56,11 @@ export function toProductPayload(values) {
     status: values.status,
     isRecommended: values.isRecommended,
     image: values.image.trim(),
-    costPrice: values.costPrice === '' ? null : Number(values.costPrice),
   };
+  // harga modal cuma dikirim kalau Owner
+  if (includeCostPrice) {
+    payload.costPrice = values.costPrice === '' ? null : Number(values.costPrice);
+  }
   for (const key of ['modelImage', 'shortTitle', 'groupSubtitle', 'materialMeta', 'description']) {
     if (values[key].trim()) payload[key] = values[key].trim();
   }
