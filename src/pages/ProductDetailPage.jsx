@@ -154,7 +154,7 @@ export default function ProductDetailPage({
 
           <p className="text-sm text-text-secondary leading-relaxed">{product.description}</p>
 
-          {/* key: form direset otomatis saat berpindah ke produk lain */}
+          {/* key biar form reset pas pindah produk */}
           <ProductPurchaseForm key={product.id} product={product} onAddToCart={onAddToCart} />
 
           <div className="flex flex-wrap gap-3 pt-1">

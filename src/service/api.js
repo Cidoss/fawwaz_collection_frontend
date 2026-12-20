@@ -1,12 +1,9 @@
-// Semua komunikasi frontend ke backend NestJS ada di file ini.
-// Alamat backend diatur lewat VITE_API_URL (lihat .env.example).
-
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(
   /\/+$/,
   ''
 );
 
-/** Error dari backend, membawa status HTTP dan pesan yang bisa ditampilkan ke pengguna. */
+/** error dari backend, bawa status & pesan */
 export class ApiError extends Error {
   constructor(message, status, details = null) {
     super(message);
@@ -16,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Mengubah body error NestJS ({ message: string | string[] }) menjadi satu kalimat. */
+/** gabungin message NestJS jadi satu kalimat */
 export function extractErrorMessage(body, status) {
   const message = body?.message;
   if (Array.isArray(message) && message.length > 0) return message.join(' ');
@@ -24,13 +21,11 @@ export function extractErrorMessage(body, status) {
   return `Permintaan gagal (status ${status}).`;
 }
 
-// ---------------------------------------------------------------------------
-// Penyimpanan token JWT
-// ---------------------------------------------------------------------------
+// token
 
 const TOKEN_KEY = 'fawwaz_access_token';
 
-/** Nama event yang dikirim saat backend menolak token (401): sesi dianggap berakhir. */
+/** event kalau token ditolak (401) */
 export const SESSION_EXPIRED_EVENT = 'fawwaz:session-expired';
 
 export function getToken() {
@@ -45,7 +40,7 @@ export function saveToken(token) {
   try {
     localStorage.setItem(TOKEN_KEY, token);
   } catch {
-    // Penyimpanan browser tidak tersedia: sesi hanya bertahan sampai halaman ditutup
+    // localStorage gak bisa dipakai, sesi cuma sampai tab ditutup
   }
 }
 
@@ -66,7 +61,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       headers: {
         Accept: 'application/json',
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        // JWT dilampirkan ke setiap request agar endpoint privat bisa diakses
+        // tempel token di tiap request
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -82,7 +77,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
   const data = response.status === 204 ? null : await response.json().catch(() => null);
 
-  // Token kedaluwarsa / tidak valid: hapus token dan beri tahu aplikasi agar user login ulang
+  // token expired/gak valid: hapus token, suruh login ulang
   if (response.status === 401 && token && !path.startsWith('/auth/login')) {
     clearToken();
     window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
@@ -96,21 +91,19 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
 const encode = (value) => encodeURIComponent(value);
 
-// ---------------------------------------------------------------------------
-// Autentikasi
-// ---------------------------------------------------------------------------
+// auth
 
-/** Login → { accessToken, tokenType: 'Bearer', user } */
+/** login, balikin { accessToken, tokenType, user } */
 export function login(username, password) {
   return request('/auth/login', { method: 'POST', body: { username, password } });
 }
 
-/** payload: { name, username, gmail, phone?, password } → { accessToken, tokenType, user } */
+/** daftar akun baru */
 export function register(payload) {
   return request('/auth/register', { method: 'POST', body: payload });
 }
 
-/** Profil user pemilik token (endpoint privat). */
+/** profil pemilik token */
 export function fetchMe() {
   return request('/auth/me');
 }
@@ -120,9 +113,7 @@ export function fetchUsers(role) {
   return request(`/users${query}`);
 }
 
-// ---------------------------------------------------------------------------
-// Keranjang & favorit (tersimpan per akun di database)
-// ---------------------------------------------------------------------------
+// keranjang & favorit
 
 export function fetchCart() {
   return request('/cart');
@@ -153,16 +144,14 @@ export function removeFavorite(variantId) {
   return request(`/favorites/${encode(variantId)}`, { method: 'DELETE' });
 }
 
-// ---------------------------------------------------------------------------
-// Produk (etalase pelanggan)
-// ---------------------------------------------------------------------------
+// produk (pelanggan)
 
-/** Katalog untuk pelanggan: hanya produk yang berstatus PUBLISHED. */
+/** katalog pelanggan, cuma PUBLISHED */
 export function fetchProducts(signal) {
   return request('/products?status=PUBLISHED', { signal });
 }
 
-/** Detail produk + produk terkait. Produk yang tidak dijual dianggap tidak ditemukan. */
+/** detail produk + produk terkait */
 export async function fetchProductDetail(variantId, signal) {
   let product;
   try {
@@ -178,7 +167,7 @@ export async function fetchProductDetail(variantId, signal) {
     return { product: null, related: [] };
   }
 
-  // Produk terkait tidak wajib: bila gagal, halaman detail tetap tampil
+  // produk terkait gagal gak apa-apa, detail tetap tampil
   const related = await request(`/products/${encode(variantId)}/related?limit=4`, {
     signal,
   }).catch(() => []);
@@ -186,11 +175,9 @@ export async function fetchProductDetail(variantId, signal) {
   return { product, related };
 }
 
-// ---------------------------------------------------------------------------
-// Produk (panel admin)
-// ---------------------------------------------------------------------------
+// produk (admin)
 
-/** Semua produk termasuk DRAFT/HIDDEN/ARCHIVED. */
+/** semua produk termasuk DRAFT/HIDDEN/ARCHIVED */
 export function fetchAllProducts(status) {
   const query = status ? `?status=${encode(status)}` : '';
   return request(`/products${query}`);
@@ -225,9 +212,7 @@ export function fetchStockMovements(variantId) {
   return request(`/stock-movements${query}`);
 }
 
-// ---------------------------------------------------------------------------
-// Pesanan
-// ---------------------------------------------------------------------------
+// pesanan
 
 /** payload: { recipientName, phone?, address, shippingServiceId, note?, items: [{ variantId, size, quantity }] } */
 export function createOrder(payload) {
@@ -250,9 +235,7 @@ export function updateOrderStatus(id, status, reason) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Referensi batik dari Wikipedia (API publik pihak ketiga)
-// ---------------------------------------------------------------------------
+// referensi batik dari Wikipedia
 
 const BATIK_REFERENCE_API =
   'https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch=motif%20batik&format=json&origin=*&srlimit=5';

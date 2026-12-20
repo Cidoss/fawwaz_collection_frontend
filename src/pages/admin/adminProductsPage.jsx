@@ -17,7 +17,7 @@ const STATUS_LABEL = Object.fromEntries(
 );
 
 export default function AdminProductsPage({ currentUser = null, onCatalogChanged = () => {} }) {
-  // Hapus produk & harga modal khusus Owner (sama dengan aturan di backend)
+  // hapus & harga modal khusus Owner
   const isOwner = currentUser?.role === 'OWNER';
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);

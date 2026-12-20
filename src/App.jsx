@@ -95,7 +95,7 @@ function StoreLayout({
 
 const isStaffRole = (role) => role === 'OWNER' || role === 'ADMIN';
 
-/** Mengubah respons keranjang dari backend menjadi bentuk cartLines frontend. */
+/** ubah respons keranjang dari backend ke bentuk cartLines */
 const toCartLines = (cart) =>
   cart.items.map(({ variantId, size, quantity }) => ({ variantId, size, quantity }));
 
@@ -103,16 +103,16 @@ function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Akun yang sedang login (dari backend). authReady = pengecekan token awal sudah selesai.
+  // user yang lagi login, authReady = cek token awal udah selesai
   const [authUser, setAuthUser] = useState(null);
   const [authReady, setAuthReady] = useState(() => !getToken());
-  // true setelah admin menekan Keluar, agar tidak dialihkan ke popup login
+  // true setelah admin klik Keluar, biar gak muncul popup login
   const [adminLoggedOut, setAdminLoggedOut] = useState(false);
 
   const currentUser = authUser && !isStaffRole(authUser.role) ? authUser : null;
   const adminUser = authUser && isStaffRole(authUser.role) ? authUser : null;
 
-  // Katalog publik diambil dari backend (hanya produk PUBLISHED)
+  // katalog dari backend (cuma PUBLISHED)
   const [publicCatalog, setPublicCatalog] = useState([]);
   const [catalogError, setCatalogError] = useState('');
 
@@ -130,7 +130,6 @@ function AppContent() {
     reloadCatalog();
   }, [reloadCatalog]);
 
-  // State pelanggan (tersimpan di database per akun)
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [cartLines, setCartLines] = useState([]);
   const [authModeOverride, setAuthModeOverride] = useState(null);
@@ -138,7 +137,7 @@ function AppContent() {
   const pendingActionRef = useRef(null);
   const pendingPathRef = useRef(null);
 
-  // Saat halaman dibuka: bila ada token tersimpan, ambil profil dari backend
+  // kalau ada token tersimpan, ambil profilnya
   useEffect(() => {
     if (!getToken()) return;
     fetchMe()
@@ -147,7 +146,7 @@ function AppContent() {
       .finally(() => setAuthReady(true));
   }, []);
 
-  // Keranjang & favorit pelanggan dimuat dari backend setiap kali pelanggan login
+  // muat keranjang & favorit tiap pelanggan login
   const customerId = currentUser?.id;
   useEffect(() => {
     if (!customerId) return;
@@ -168,7 +167,7 @@ function AppContent() {
     pendingPathRef.current = null;
   }, []);
 
-  // Backend menolak token (kedaluwarsa/tidak valid) → keluar dan minta login ulang
+  // token ditolak backend, logout lalu login ulang
   useEffect(() => {
     const handleExpired = () => {
       resetSession();
@@ -210,7 +209,7 @@ function AppContent() {
     setAuthDismissed(true);
   };
 
-  /** Dipanggil setelah login/registrasi berhasil: simpan token lalu arahkan sesuai role. */
+  /** simpan token lalu arahkan sesuai role */
   const finishAuthentication = ({ accessToken, user }) => {
     saveToken(accessToken);
     setAuthUser(user);
@@ -283,7 +282,7 @@ function AppContent() {
     const { variantId, size = 'M', quantity = 1 } = payload;
 
     const addToCart = async () => {
-      // Data produk terbaru dari halaman detail, atau dari katalog yang sudah dimuat
+      // pakai data dari halaman detail, kalau gak ada ambil dari katalog
       const product =
         payload.product ?? publicCatalog.find((item) => item.id === variantId);
       if (!product) {
@@ -296,7 +295,7 @@ function AppContent() {
         return;
       }
 
-      // Cek cepat di browser; backend tetap memeriksa ulang stok per ukuran
+      // cek cepat di browser, backend tetap cek ulang stok
       const addable = getAddableQuantity(product, size, cartLines);
       if (quantity > addable) {
         window.alert(
@@ -338,7 +337,7 @@ function AppContent() {
     }
 
     try {
-      // nextQty 0 = hapus baris (ditangani backend)
+      // nextQty 0 = hapus
       const cart = await updateCartItem(variantId, size, Math.max(0, nextQty));
       setCartLines(toCartLines(cart));
     } catch (error) {
@@ -355,7 +354,7 @@ function AppContent() {
     }
   };
 
-  // Pesanan tersimpan: backend sudah mengeluarkan barangnya dari keranjang
+  // backend udah hapus barangnya dari keranjang
   const handleOrderCreated = () => {
     fetchCart()
       .then((cart) => setCartLines(toCartLines(cart)))
@@ -365,15 +364,13 @@ function AppContent() {
 
   // --- Handler Admin ---
   const handleAdminLogout = () => {
-    // Navigasi React Router berjalan sebagai transition (prioritas rendah), jadi
-    // penjaga rute /admin bisa ter-render duluan setelah sesi dihapus. Penanda ini
-    // membuat penjaga mengarahkan ke /akun biasa, bukan membuka popup login.
+    // tandai logout biar /admin ngarahin ke /akun, bukan buka popup login
     setAdminLoggedOut(true);
     resetSession();
     navigate('/akun', { replace: true });
   };
 
-  // Halaman khusus pelanggan: tunggu pengecekan token selesai sebelum memutuskan
+  // tunggu cek token selesai dulu
   const requireCustomer = (element) => {
     if (!authReady) return withStoreLayout(<PageLoading message="Memeriksa sesi..." />);
     return currentUser ? (

@@ -1,5 +1,3 @@
-// Fungsi murni untuk menghitung stok per ukuran (mudah diuji di Tugas 12).
-
 import { PRODUCT_SIZES } from '../data/StoreContent';
 
 /** Stok satu ukuran dari data produk backend (skuStock). */

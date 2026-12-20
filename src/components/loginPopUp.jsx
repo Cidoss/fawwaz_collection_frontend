@@ -31,10 +31,10 @@ export default function LoginPopup({
     setErrorMsg('');
     setIsSubmitting(true);
     try {
-      // Username & password dikirim ke backend; password dicek dengan bcrypt di server
+      // password dicek pakai bcrypt di server
       await onLogin(username.trim(), password);
     } catch (error) {
-      // 401 (username/password salah), 429 (terlalu banyak percobaan), atau server mati
+      // 401 salah login, 429 kebanyakan percobaan, atau server mati
       setErrorMsg(error.message || 'Login gagal. Silakan coba lagi.');
     } finally {
       setIsSubmitting(false);

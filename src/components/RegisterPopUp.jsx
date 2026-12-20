@@ -40,7 +40,7 @@ export default function RegisterPopup({
     const cleanGmail = gmail.trim().toLowerCase();
     const cleanPhone = phone.trim();
 
-    // Pengecekan cepat di browser; aturan yang sama juga divalidasi ulang di backend
+    // cek cepat di browser, backend tetap validasi ulang
     if (!cleanName || !cleanUsername || !cleanGmail || !password || !confirmPassword) {
       setErrorMsg('Semua kolom wajib diisi.');
       return;
@@ -72,7 +72,7 @@ export default function RegisterPopup({
         password,
       });
     } catch (error) {
-      // Contoh: username/email sudah terdaftar (409) atau format tidak valid (400)
+      // misal username/email udah terdaftar (409) atau format salah (400)
       setErrorMsg(error.message || 'Registrasi gagal. Silakan coba lagi.');
     } finally {
       setIsSubmitting(false);

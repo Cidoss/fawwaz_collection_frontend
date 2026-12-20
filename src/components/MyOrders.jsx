@@ -10,10 +10,7 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta',
 });
 
-/**
- * Riwayat pesanan milik pelanggan yang sedang login.
- * Backend hanya mengembalikan pesanan pemilik token, jadi pelanggan lain tidak bisa melihatnya.
- */
+/** riwayat pesanan pelanggan yang login */
 export default function MyOrders({ onOrderCancelled = () => {} }) {
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState('loading');
