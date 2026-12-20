@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { PRODUCT_SIZES } from '../../data/StoreContent';
+import { allocateStock, fetchAllProducts } from '../../service/api';
+import { PageError, PageLoading } from '../../components/PageAsyncState';
 
-export default function AdminStockPage({ adminState, onAllocateStock }) {
+export default function AdminStockPage({ onCatalogChanged = () => {} }) {
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [allocForm, setAllocForm] = useState({ S: 0, M: 0, L: 0, XL: 0, XXL: 0 });
   const [feedback, setFeedback] = useState({ type: '', text: '' });
@@ -12,18 +19,47 @@ export default function AdminStockPage({ adminState, onAllocateStock }) {
     setFeedback({ type: '', text: '' });
   };
 
-  const handleSaveAllocation = (e) => {
-    e.preventDefault();
+  const loadProducts = useCallback(async () => {
+    setLoadError('');
     try {
-      onAllocateStock(selectedId, allocForm);
-      setFeedback({ type: 'success', text: 'Alokasi stok berhasil disimpan.' });
+      setProducts(await fetchAllProducts());
+    } catch (error) {
+      setLoadError(error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  const handleSaveAllocation = async (e) => {
+    e.preventDefault();
+    // Hanya ukuran yang diisi lebih dari 0 yang dikirim
+    const allocations = Object.fromEntries(
+      Object.entries(allocForm).filter(([, qty]) => qty > 0)
+    );
+    setIsSaving(true);
+    try {
+      const updated = await allocateStock(selectedId, allocations);
+      setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+      setFeedback({ type: 'success', text: `Alokasi stok "${updated.name}" berhasil disimpan.` });
       setSelectedId(null);
+      onCatalogChanged();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const selectedProduct = adminState.products.find((p) => p.id === selectedId);
+  if (isLoading) return <PageLoading message="Memuat matriks stok..." />;
+  if (loadError) {
+    return <PageError title="Gagal Memuat Stok" error={loadError} onRetry={loadProducts} />;
+  }
+
+  const selectedProduct = products.find((p) => p.id === selectedId);
 
   return (
     <div className="space-y-6">
@@ -93,8 +129,10 @@ export default function AdminStockPage({ adminState, onAllocateStock }) {
 
           <button
             type="submit"
-            className="h-12 px-7 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium"
+            disabled={isSaving}
+            className="h-12 px-7 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium inline-flex items-center gap-2 disabled:opacity-60"
           >
+            {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
             Simpan Alokasi
           </button>
         </form>
@@ -116,7 +154,7 @@ export default function AdminStockPage({ adminState, onAllocateStock }) {
               </tr>
             </thead>
             <tbody>
-              {adminState.products.length === 0 ? (
+              {products.length === 0 ? (
                 <tr>
                   <td
                     colSpan={PRODUCT_SIZES.length + 3}
@@ -126,7 +164,7 @@ export default function AdminStockPage({ adminState, onAllocateStock }) {
                   </td>
                 </tr>
               ) : (
-                adminState.products.map((product) => (
+                products.map((product) => (
                   <tr key={product.id} className="border-b border-border-subtle last:border-b-0">
                     <td className="py-3 px-4 font-medium text-text-primary">{product.name}</td>
                     {PRODUCT_SIZES.map((size) => {

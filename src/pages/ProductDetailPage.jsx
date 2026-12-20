@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useMatch, useNavigate, useParams } from 'react-router-dom';
 import { Heart, Maximize2, ChevronDown } from 'lucide-react';
-import { INITIAL_CATALOG, formatRupiah } from '../data/Catalog';
+import { formatRupiah } from '../data/Catalog';
 import { fetchProductDetail } from '../service/api';
 import { PageError, PageLoading } from '../components/PageAsyncState';
 import ProductPurchaseForm from '../components/product/ProductPurchaseForm';
@@ -9,7 +9,6 @@ import RecomendationSection from '../components/RecomendationSection';
 import MotifZoom from '../components/MotifZoom';
 
 export default function ProductDetailPage({
-  catalog = INITIAL_CATALOG,
   favoriteIds = [],
   onToggleFavorite = () => {},
   onAddToCart = () => {},
@@ -30,10 +29,7 @@ export default function ProductDetailPage({
     setIsLoading(true);
     setError('');
     try {
-      const { product: foundProduct, related } = await fetchProductDetail(
-        variantId,
-        catalog
-      );
+      const { product: foundProduct, related } = await fetchProductDetail(variantId);
       setProduct(foundProduct);
       setRelatedProducts(related);
       setSelectedImage(foundProduct?.image || '');
@@ -42,7 +38,7 @@ export default function ProductDetailPage({
     } finally {
       setIsLoading(false);
     }
-  }, [variantId, catalog]);
+  }, [variantId]);
 
   useEffect(() => {
     loadDetail();
@@ -158,7 +154,8 @@ export default function ProductDetailPage({
 
           <p className="text-sm text-text-secondary leading-relaxed">{product.description}</p>
 
-          <ProductPurchaseForm product={product} onAddToCart={onAddToCart} />
+          {/* key: form direset otomatis saat berpindah ke produk lain */}
+          <ProductPurchaseForm key={product.id} product={product} onAddToCart={onAddToCart} />
 
           <div className="flex flex-wrap gap-3 pt-1">
             <button

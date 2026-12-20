@@ -1,27 +1,158 @@
-import { INITIAL_CATALOG } from '../data/Catalog';
+// Semua komunikasi frontend ke backend NestJS ada di file ini.
+// Alamat backend diatur lewat VITE_API_URL (lihat .env.example).
 
-const simulateNetwork = (ms = 250) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(
+  /\/+$/,
+  ''
+);
 
-export async function fetchProducts(catalogSource = INITIAL_CATALOG) {
-  await simulateNetwork(250);
-  return catalogSource;
+/** Error dari backend, membawa status HTTP dan pesan yang bisa ditampilkan ke pengguna. */
+export class ApiError extends Error {
+  constructor(message, status, details = null) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.details = details;
+  }
 }
 
-export async function fetchProductDetail(variantId, catalogSource = INITIAL_CATALOG) {
-  await simulateNetwork(200);
-  const product = catalogSource.find((item) => item.id === variantId) || null;
+/** Mengubah body error NestJS ({ message: string | string[] }) menjadi satu kalimat. */
+export function extractErrorMessage(body, status) {
+  const message = body?.message;
+  if (Array.isArray(message) && message.length > 0) return message.join(' ');
+  if (typeof message === 'string' && message.trim()) return message;
+  return `Permintaan gagal (status ${status}).`;
+}
 
-  if (!product) {
+async function request(path, { method = 'GET', body, signal } = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (networkError) {
+    if (networkError?.name === 'AbortError') throw networkError;
+    throw new ApiError(
+      `Tidak dapat terhubung ke server toko (${API_URL}). Pastikan backend sudah berjalan.`,
+      0
+    );
+  }
+
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(extractErrorMessage(data, response.status), response.status, data);
+  }
+  return data;
+}
+
+const encode = (value) => encodeURIComponent(value);
+
+// ---------------------------------------------------------------------------
+// Produk (etalase pelanggan)
+// ---------------------------------------------------------------------------
+
+/** Katalog untuk pelanggan: hanya produk yang berstatus PUBLISHED. */
+export function fetchProducts(signal) {
+  return request('/products?status=PUBLISHED', { signal });
+}
+
+/** Detail produk + produk terkait. Produk yang tidak dijual dianggap tidak ditemukan. */
+export async function fetchProductDetail(variantId, signal) {
+  let product;
+  try {
+    product = await request(`/products/${encode(variantId)}`, { signal });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return { product: null, related: [] };
+    }
+    throw error;
+  }
+
+  if (product.status !== 'PUBLISHED') {
     return { product: null, related: [] };
   }
 
-  const related = catalogSource
-    .filter((item) => item.id !== product.id)
-    .slice(0, 4);
+  // Produk terkait tidak wajib: bila gagal, halaman detail tetap tampil
+  const related = await request(`/products/${encode(variantId)}/related?limit=4`, {
+    signal,
+  }).catch(() => []);
 
   return { product, related };
 }
+
+// ---------------------------------------------------------------------------
+// Produk (panel admin)
+// ---------------------------------------------------------------------------
+
+/** Semua produk termasuk DRAFT/HIDDEN/ARCHIVED. */
+export function fetchAllProducts(status) {
+  const query = status ? `?status=${encode(status)}` : '';
+  return request(`/products${query}`);
+}
+
+export function fetchProductStats() {
+  return request('/products/stats');
+}
+
+export function createProduct(payload) {
+  return request('/products', { method: 'POST', body: payload });
+}
+
+export function updateProduct(id, payload) {
+  return request(`/products/${encode(id)}`, { method: 'PATCH', body: payload });
+}
+
+export function deleteProduct(id) {
+  return request(`/products/${encode(id)}`, { method: 'DELETE' });
+}
+
+/** allocations: { S?: number, M?: number, L?: number, XL?: number, XXL?: number } */
+export function allocateStock(id, allocations) {
+  return request(`/products/${encode(id)}/allocate`, {
+    method: 'PATCH',
+    body: { allocations },
+  });
+}
+
+export function fetchStockMovements(variantId) {
+  const query = variantId ? `?variantId=${encode(variantId)}` : '';
+  return request(`/stock-movements${query}`);
+}
+
+// ---------------------------------------------------------------------------
+// Pesanan
+// ---------------------------------------------------------------------------
+
+/** payload: { recipientName, phone?, address, shippingServiceId, note?, items: [{ variantId, size, quantity }] } */
+export function createOrder(payload) {
+  return request('/orders', { method: 'POST', body: payload });
+}
+
+export function fetchOrders(status) {
+  const query = status ? `?status=${encode(status)}` : '';
+  return request(`/orders${query}`);
+}
+
+export function fetchOrderStats() {
+  return request('/orders/stats');
+}
+
+export function updateOrderStatus(id, status, reason) {
+  return request(`/orders/${encode(id)}/status`, {
+    method: 'PATCH',
+    body: reason ? { status, reason } : { status },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Referensi batik dari Wikipedia (API publik pihak ketiga)
+// ---------------------------------------------------------------------------
 
 const BATIK_REFERENCE_API =
   'https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch=motif%20batik&format=json&origin=*&srlimit=5';

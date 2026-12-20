@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { INITIAL_CATALOG } from '../data/Catalog';
 import { HOME_CATEGORIES } from '../data/categories';
 import { fetchBatikReferences, fetchProducts } from '../service/api';
 import { PageError, PageLoading } from '../components/PageAsyncState';
@@ -12,7 +11,6 @@ import StoreSpotLight from '../components/home/StoreSpotLight';
 import BatikReferences from '../components/home/BatikReferences';
 
 export default function HomePage({
-  catalog = INITIAL_CATALOG,
   favoriteIds = [],
   onToggleFavorite = () => {},
 }) {
@@ -26,14 +24,14 @@ export default function HomePage({
 
   const loadHomeData = useCallback(async () => {
     try {
-      const productList = await fetchProducts(catalog);
+      const productList = await fetchProducts();
       setProducts(productList);
     } catch (err) {
       setError(err.message || 'Terjadi kesalahan saat memuat beranda.');
     } finally {
       setIsLoading(false);
     }
-  }, [catalog]);
+  }, []);
 
   const retryHomeData = () => {
     setIsLoading(true);
