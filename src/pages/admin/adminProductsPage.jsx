@@ -16,12 +16,15 @@ const STATUS_LABEL = Object.fromEntries(
   PRODUCT_STATUS_OPTIONS.map((o) => [o.value, o.label.split(' (')[0]])
 );
 
-export default function AdminProductsPage({ onCatalogChanged = () => {} }) {
+export default function AdminProductsPage({ currentUser = null, onCatalogChanged = () => {} }) {
+  // Hapus produk & harga modal khusus Owner (sama dengan aturan di backend)
+  const isOwner = currentUser?.role === 'OWNER';
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
+  // null = form tertutup, 'new' = tambah, objek produk = ubah
   const [editing, setEditing] = useState(null);
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -141,6 +144,7 @@ export default function AdminProductsPage({ onCatalogChanged = () => {} }) {
           product={editing === 'new' ? null : editing}
           imageOptions={imageOptions}
           isSaving={isSaving}
+          canEditCostPrice={isOwner}
           error={formError}
           onSubmit={handleSubmit}
           onCancel={() => setEditing(null)}
@@ -273,6 +277,7 @@ export default function AdminProductsPage({ onCatalogChanged = () => {} }) {
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        {isOwner && (
                         <button
                           type="button"
                           onClick={() => handleDelete(product)}
@@ -287,6 +292,7 @@ export default function AdminProductsPage({ onCatalogChanged = () => {} }) {
                             <Trash2 className="w-3.5 h-3.5" />
                           )}
                         </button>
+                        )}
                       </div>
                     </td>
                   </tr>

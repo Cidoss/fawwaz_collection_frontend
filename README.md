@@ -2,7 +2,7 @@
 
 Fawwaz Collection adalah toko batik fisik di Lantai Dasar Blok H18 No. 3, Thamrin City, yang selama ini hanya berjualan langsung di gerai. Aplikasi web ini menjadi etalase digital resmi toko: pelanggan dari luar Thamrin City dapat menjelajahi 19 motif batik koleksi wanita, memilih ukuran, lalu memesan dan mengonfirmasi lewat WhatsApp. Pengelola toko dapat mengatur produk, stok, dan pesanan melalui panel admin.
 
-Data produk, stok, dan pesanan diambil dari backend NestJS + PostgreSQL (`fawwaz_collection_Backend`).
+Data produk, stok, pesanan, akun, keranjang, dan favorit diambil dari backend NestJS + PostgreSQL (`fawwaz_collection_Backend`).
 
 ---
 
@@ -23,7 +23,7 @@ Data produk, stok, dan pesanan diambil dari backend NestJS + PostgreSQL (`fawwaz
 
 **Tipografi.** *Playfair Display* untuk judul agar terkesan klasik dan elegan, *Inter* untuk teks, tombol, dan harga agar mudah dibaca.
 
-**Tata letak dan responsif.** Lebar konten maksimal 1296px. Grid katalog 4 kolom di desktop, 2–3 kolom di tablet, dan 1–2 kolom di HP. Foto produk berasio 3:4 dengan sudut membulat. Di HP, navigasi dipindah ke menu hamburger, dan tabel admin berubah menjadi daftar ringkas agar tidak perlu digeser ke samping.
+**Tata letak dan responsif.** Lebar konten maksimal 1296px. Grid katalog 4 kolom di desktop, 2–3 kolom di tablet, dan 1–2 kolom di HP. Foto produk berasio 3:4 dengan sudut membulat. Di HP, navigasi dipindah ke menu hamburger, dan tabel admin berubah menjadi daftar ringkas.
 
 **Status tampilan.** Setiap halaman yang memuat data punya tampilan *loading*, pesan *error* dengan tombol **Coba Lagi**, dan pesan khusus saat data kosong.
 
@@ -32,60 +32,53 @@ Data produk, stok, dan pesanan diambil dari backend NestJS + PostgreSQL (`fawwaz
 ## Fitur Pelanggan
 
 **Beranda (`/`)**
-Hero editorial, tiga pilar kepercayaan toko (gerai fisik Thamrin City, foto asli, melayani ecer dan grosir), carousel 5 produk **Pilihan Toko**, kartu kategori, sorotan gerai, dan referensi artikel motif batik dari Wikipedia Indonesia.
+Hero editorial, tiga pilar kepercayaan toko, carousel 5 produk **Pilihan Toko**, kartu kategori, sorotan gerai, dan referensi artikel motif batik dari Wikipedia Indonesia.
 
 **Koleksi Wanita (`/koleksi/wanita`)**
-Menampilkan seluruh motif dalam tiga kelompok berurutan: Blus Batik Doby, Tunik Kombinasi Doby dan Toyobo, serta Kemeja Kerah Rempel. Hanya produk berstatus *terbit* yang tampil.
-
-**Pencarian (`/pencarian`)**
-Pintasan ke tiap kelompok koleksi dan produk unggulan.
+Seluruh motif dalam tiga kelompok: Blus Batik Doby, Tunik Kombinasi Doby dan Toyobo, serta Kemeja Kerah Rempel. Hanya produk berstatus *terbit* yang tampil.
 
 **Detail Produk (`/produk/:id`)**
-Galeri foto dengan thumbnail varian warna, halaman zoom untuk melihat detail motif, dan pemilih ukuran S–XXL yang menampilkan **stok tiap ukuran**. Ukuran yang habis ditandai coret dan tidak bisa dibeli. Jumlah pembelian diatur dengan tombol `−` dan `+`, dibatasi sesuai stok ukuran yang dipilih. Di bagian bawah ada informasi bahan dan produk terkait dari kelompok yang sama.
+Galeri foto, zoom motif, dan pemilih ukuran S–XXL yang menampilkan **stok tiap ukuran**. Ukuran yang habis ditandai coret. Jumlah pembelian diatur dengan `−` dan `+`, dibatasi stok ukuran yang dipilih.
 
 **Akun (`/akun`)**
-Satu form untuk login dan registrasi. Tamu bebas melihat katalog, tetapi perlu login untuk menyimpan favorit atau membeli. Setelah login, aksi yang tertunda (misalnya menambah ke keranjang) otomatis dilanjutkan, dan header menampilkan sapaan *"Halo, nama pengguna"*.
+Login dan registrasi ke backend. Tamu bebas melihat katalog, tetapi perlu login untuk menyimpan favorit atau membeli; setelah login, aksi yang tertunda otomatis dilanjutkan. Sesi tetap aktif walau halaman dimuat ulang. Halaman akun juga menampilkan **Pesanan Saya** beserta statusnya, dan pesanan yang masih *Baru* bisa dibatalkan sendiri.
 
-**Favorit (`/favorit`)**
-Menyimpan motif yang disukai tanpa duplikasi, dengan tombol lihat detail dan hapus.
+**Favorit (`/favorit`) dan Keranjang (`/keranjang`)**
+Tersimpan di database per akun, jadi tidak hilang saat halaman dimuat ulang, logout, atau berganti perangkat. Jumlah di keranjang tidak bisa melebihi stok ukuran.
 
-**Keranjang (`/keranjang`)**
-Daftar item per motif dan ukuran. Jumlah bisa diubah dengan `−` dan `+` tanpa melebihi stok ukuran; mengurangi dari 1 ke 0 menghapus item. Lencana di ikon keranjang menampilkan total unit.
+**Checkout (`/checkout`)**
+Nama, nomor WhatsApp (terisi otomatis dari akun), alamat, catatan, dan pilihan JNE REG atau JNE YES. Pesanan disimpan ke database dengan nomor seperti `ORD-20261220-0001`, lalu pelanggan diarahkan ke WhatsApp toko dengan rincian pesanan yang terisi otomatis.
 
-**Ringkasan dan Checkout (`/ringkasan`, `/checkout`)**
-Pelanggan mengisi nama penerima, nomor WhatsApp, alamat, dan catatan, lalu memilih JNE REG atau JNE YES. Pembayaran memakai QRIS. Saat **Buat Pesanan** ditekan, pesanan disimpan ke database dan mendapat nomor (contoh `ORD-20261220-0001`), lalu pelanggan diarahkan ke WhatsApp toko dengan rincian pesanan dan total yang sudah terisi otomatis.
-
-**Konsultasi (`/cs`)**
-Informasi alamat gerai, jam buka 07.30–17.00 WIB, dan tombol WhatsApp yang otomatis menyertakan isi keranjang.
-
-**Halaman informasi**
-Inspirasi koleksi Pria, Setelan, dan Sarimbit; Bantuan (panduan ukuran, pengiriman, perawatan kain, pembayaran); Privasi dan Ketentuan; serta Menu yang berisi peta seluruh halaman.
+**Konsultasi dan halaman informasi**
+Konsultasi WhatsApp (`/cs`), inspirasi koleksi Pria, Setelan, dan Sarimbit, Bantuan, Privasi dan Ketentuan, serta Menu.
 
 ---
 
 ## Fitur Admin
 
-Login memakai akun pengelola (`owner` atau `admin`) melalui form akun yang sama, lalu otomatis masuk ke `/admin`. Halaman admin tidak bisa dibuka tanpa sesi pengelola.
+Login memakai akun pengelola melalui form akun yang sama, lalu otomatis masuk ke `/admin`. Ada dua role pengelola:
 
-**Ringkasan (`/admin`)**
-Kartu omzet dari pesanan selesai, jumlah pesanan baru, unit terjual, dan jumlah pelanggan. Juga menampilkan total stok, stok yang belum dialokasikan, daftar ukuran yang stoknya menipis, dan produk Pilihan Toko yang sedang terbit.
+| Fitur | Admin | Owner |
+|---|---|---|
+| Ringkasan, matriks stok, proses pesanan | ✅ | ✅ |
+| Tambah dan ubah produk | ✅ | ✅ |
+| Melihat dan mengisi harga modal | ❌ | ✅ |
+| Menghapus produk | ❌ | ✅ |
 
-**Produk (`/admin/produk`)**
-Daftar semua produk dengan pencarian dan filter status.
-- **Tambah:** form berisi nama, kelompok koleksi, motif, harga jual, harga modal, stok, status, foto, dan deskripsi.
-- **Ubah:** membuka form yang sama dengan data terisi; hanya bagian yang diubah yang dikirim.
-- **Hapus:** meminta konfirmasi terlebih dahulu; riwayat pesanan lama tetap tersimpan.
-- Kesalahan dari server, seperti nama kembar atau harga di bawah Rp50.000, ditampilkan langsung di form.
+**Ringkasan (`/admin`)**: omzet dari pesanan selesai, pesanan baru, unit terjual, jumlah pelanggan terdaftar, total stok, ukuran yang stoknya menipis, dan produk Pilihan Toko.
 
-**Matriks Stok (`/admin/stok`)**
-Tabel stok setiap produk per ukuran S–XXL. Stok baru dibagikan (dialokasikan) ke tiap ukuran sebelum bisa dibeli pelanggan, dan alokasi tidak bisa melebihi sisa stok.
+**Produk (`/admin/produk`)**: daftar produk dengan pencarian dan filter status, form tambah/ubah, serta hapus dengan konfirmasi. Kesalahan dari server ditampilkan langsung di form.
 
-**Pesanan (`/admin/pesanan`)**
-Daftar pesanan dengan filter status. Setiap pesanan bisa dibuka untuk melihat penerima, alamat, item, ongkir, dan riwayat status. Admin memindahkan status sesuai alur **Baru → Diproses → Dikirim → Selesai**, bisa mencatat nomor resi saat dikirim, atau **membatalkan** pesanan dengan alasan; stok otomatis dikembalikan.
+**Matriks Stok (`/admin/stok`)**: membagikan stok baru ke tiap ukuran S–XXL sebelum bisa dibeli pelanggan.
+
+**Pesanan (`/admin/pesanan`)**: filter status, detail pesanan, perpindahan status **Baru → Diproses → Dikirim → Selesai**, pencatatan nomor resi, dan pembatalan dengan stok yang otomatis kembali.
 
 ---
 
-## Catatan
+## Autentikasi & Keamanan di Frontend
 
-- Login dan registrasi saat ini masih simulasi di browser. Autentikasi sungguhan dengan JWT dikerjakan pada Tugas 11.
-- Favorit dan keranjang pelanggan masih tersimpan sementara selama halaman terbuka.
+- Setelah login, **JWT** dari backend disimpan di browser dan otomatis dilampirkan sebagai header `Authorization: Bearer <token>` pada setiap request (`src/service/api.js`).
+- Jika backend membalas **401** (token kedaluwarsa atau tidak valid), token dihapus dan pengguna diminta login ulang.
+- Pesan dari backend seperti **429** (terlalu banyak percobaan login) ditampilkan di form login.
+- Tidak ada password atau akun yang ditulis di kode frontend; semua pengecekan dilakukan di backend.
+- React selalu menampilkan data sebagai teks biasa (tanpa `dangerouslySetInnerHTML`), sehingga data dari pengguna tidak bisa dijalankan sebagai script (mitigasi XSS).

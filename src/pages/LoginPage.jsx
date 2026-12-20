@@ -1,11 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { LogIn, LogOut, UserCheck, UserPlus } from 'lucide-react';
+import MyOrders from '../components/MyOrders';
 
 export default function LoginPage({
   currentUser = null,
   onLogout = () => {},
   onOpenLogin = () => {},
   onOpenRegister = () => {},
+  onOrderCancelled = () => {},
 }) {
   const navigate = useNavigate();
 
@@ -49,8 +51,8 @@ export default function LoginPage({
   }
 
   return (
-    <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12">
-      <div className="max-w-lg rounded-3xl bg-bg-surface border border-border-subtle p-6 sm:p-8 space-y-6">
+    <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="rounded-3xl bg-bg-surface border border-border-subtle p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-primary">
             AKUN PELANGGAN
@@ -73,6 +75,9 @@ export default function LoginPage({
           </p>
           {currentUser.gmail && (
             <p className="text-xs text-text-secondary">Gmail: {currentUser.gmail}</p>
+          )}
+          {currentUser.phone && (
+            <p className="text-xs text-text-secondary">WhatsApp: {currentUser.phone}</p>
           )}
         </div>
 
@@ -105,6 +110,7 @@ export default function LoginPage({
           </Link>
         </div>
       </div>
+      <MyOrders onOrderCancelled={onOrderCancelled} />
     </div>
   );
 }

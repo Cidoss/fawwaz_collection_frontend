@@ -24,7 +24,41 @@ export function extractErrorMessage(body, status) {
   return `Permintaan gagal (status ${status}).`;
 }
 
+// ---------------------------------------------------------------------------
+// Penyimpanan token JWT
+// ---------------------------------------------------------------------------
+
+const TOKEN_KEY = 'fawwaz_access_token';
+
+/** Nama event yang dikirim saat backend menolak token (401): sesi dianggap berakhir. */
+export const SESSION_EXPIRED_EVENT = 'fawwaz:session-expired';
+
+export function getToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveToken(token) {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // Penyimpanan browser tidak tersedia: sesi hanya bertahan sampai halaman ditutup
+  }
+}
+
+export function clearToken() {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // abaikan
+  }
+}
+
 async function request(path, { method = 'GET', body, signal } = {}) {
+  const token = getToken();
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -32,6 +66,8 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       headers: {
         Accept: 'application/json',
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        // JWT dilampirkan ke setiap request agar endpoint privat bisa diakses
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
@@ -45,6 +81,13 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   }
 
   const data = response.status === 204 ? null : await response.json().catch(() => null);
+
+  // Token kedaluwarsa / tidak valid: hapus token dan beri tahu aplikasi agar user login ulang
+  if (response.status === 401 && token && !path.startsWith('/auth/login')) {
+    clearToken();
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+  }
+
   if (!response.ok) {
     throw new ApiError(extractErrorMessage(data, response.status), response.status, data);
   }
@@ -52,6 +95,63 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 }
 
 const encode = (value) => encodeURIComponent(value);
+
+// ---------------------------------------------------------------------------
+// Autentikasi
+// ---------------------------------------------------------------------------
+
+/** Login → { accessToken, tokenType: 'Bearer', user } */
+export function login(username, password) {
+  return request('/auth/login', { method: 'POST', body: { username, password } });
+}
+
+/** payload: { name, username, gmail, phone?, password } → { accessToken, tokenType, user } */
+export function register(payload) {
+  return request('/auth/register', { method: 'POST', body: payload });
+}
+
+/** Profil user pemilik token (endpoint privat). */
+export function fetchMe() {
+  return request('/auth/me');
+}
+
+export function fetchUsers(role) {
+  const query = role ? `?role=${encode(role)}` : '';
+  return request(`/users${query}`);
+}
+
+// ---------------------------------------------------------------------------
+// Keranjang & favorit (tersimpan per akun di database)
+// ---------------------------------------------------------------------------
+
+export function fetchCart() {
+  return request('/cart');
+}
+
+export function addCartItem(variantId, size, quantity) {
+  return request('/cart/items', { method: 'POST', body: { variantId, size, quantity } });
+}
+
+/** quantity 0 = hapus baris */
+export function updateCartItem(variantId, size, quantity) {
+  return request('/cart/items', { method: 'PATCH', body: { variantId, size, quantity } });
+}
+
+export function removeCartItem(variantId, size) {
+  return request(`/cart/items/${encode(variantId)}/${encode(size)}`, { method: 'DELETE' });
+}
+
+export function fetchFavorites() {
+  return request('/favorites');
+}
+
+export function addFavorite(variantId) {
+  return request(`/favorites/${encode(variantId)}`, { method: 'PUT' });
+}
+
+export function removeFavorite(variantId) {
+  return request(`/favorites/${encode(variantId)}`, { method: 'DELETE' });
+}
 
 // ---------------------------------------------------------------------------
 // Produk (etalase pelanggan)

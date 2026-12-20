@@ -6,16 +6,17 @@ export default function RegisterPopup({
   isOpen = false,
   onClose = () => {},
   onSwitchToLogin = () => {},
-  users = [],
-  onRegisterSuccess = () => {},
+  onRegister = async () => {},
 }) {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [gmail, setGmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -30,51 +31,52 @@ export default function RegisterPopup({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
     const cleanName = name.trim();
     const cleanUsername = username.trim();
     const cleanGmail = gmail.trim().toLowerCase();
+    const cleanPhone = phone.trim();
 
+    // Pengecekan cepat di browser; aturan yang sama juga divalidasi ulang di backend
     if (!cleanName || !cleanUsername || !cleanGmail || !password || !confirmPassword) {
       setErrorMsg('Semua kolom wajib diisi.');
       return;
     }
-
+    if (!/^[a-zA-Z0-9_.]{3,30}$/.test(cleanUsername)) {
+      setErrorMsg('Username 3–30 karakter, hanya huruf, angka, titik, dan garis bawah.');
+      return;
+    }
     if (!cleanGmail.endsWith('@gmail.com')) {
       setErrorMsg('Gunakan alamat email @gmail.com yang valid.');
       return;
     }
-
-    if (password.length < 6) {
-      setErrorMsg('Password minimal 6 karakter.');
+    if (password.length < 8) {
+      setErrorMsg('Password minimal 8 karakter.');
       return;
     }
-
     if (password !== confirmPassword) {
       setErrorMsg('Confirm password tidak cocok dengan password.');
       return;
     }
 
-    const usernameTaken = users.some(
-      (u) => u.username.toLowerCase() === cleanUsername.toLowerCase()
-    );
-    if (usernameTaken) {
-      setErrorMsg('Username sudah digunakan. Silakan pilih username lain.');
-      return;
+    setIsSubmitting(true);
+    try {
+      await onRegister({
+        name: cleanName,
+        username: cleanUsername,
+        gmail: cleanGmail,
+        ...(cleanPhone ? { phone: cleanPhone } : {}),
+        password,
+      });
+    } catch (error) {
+      // Contoh: username/email sudah terdaftar (409) atau format tidak valid (400)
+      setErrorMsg(error.message || 'Registrasi gagal. Silakan coba lagi.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const newUser = {
-      id: `user-${Date.now()}`,
-      name: cleanName,
-      username: cleanUsername,
-      gmail: cleanGmail,
-      password,
-    };
-
-    onRegisterSuccess(newUser);
   };
 
   return (
@@ -173,6 +175,21 @@ export default function RegisterPopup({
           </div>
 
           <div className="space-y-1.5">
+            <label htmlFor="reg-phone" className="block text-xs font-medium text-text-primary">
+              Nomor WhatsApp <span className="text-text-secondary">(opsional)</span>
+            </label>
+            <input
+              id="reg-phone"
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="081234567890"
+              className="w-full h-11 px-4 rounded-2xl bg-bg-primary border border-text-secondary text-sm focus:border-brand-primary"
+            />
+          </div>
+
+          <div className="space-y-1.5">
             <label htmlFor="reg-password" className="block text-xs font-medium text-text-primary">
               Password
             </label>
@@ -183,7 +200,7 @@ export default function RegisterPopup({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimal 8 karakter"
                 className="min-w-0 flex-1 h-11 pl-4 rounded-l-2xl bg-bg-primary border border-text-secondary border-r-0 text-sm focus:border-brand-primary"
               />
               <button
@@ -217,9 +234,10 @@ export default function RegisterPopup({
 
           <button
             type="submit"
-            className="w-full h-[50px] rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium transition-colors"
+            disabled={isSubmitting}
+            className="w-full h-[50px] rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium transition-colors disabled:opacity-60"
           >
-            Register
+            {isSubmitting ? 'Mendaftarkan...' : 'Register'}
           </button>
 
           {/* Klik langsung pindah ke LoginPopup */}

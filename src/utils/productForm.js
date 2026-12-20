@@ -48,7 +48,7 @@ export function toFormValues(product) {
 }
 
 /** Mengubah isi form menjadi body request sesuai DTO backend. */
-export function toProductPayload(values) {
+export function toProductPayload(values, { includeCostPrice = true } = {}) {
   const payload = {
     name: values.name.trim(),
     group: values.group,
@@ -58,8 +58,11 @@ export function toProductPayload(values) {
     status: values.status,
     isRecommended: values.isRecommended,
     image: values.image.trim(),
-    costPrice: values.costPrice === '' ? null : Number(values.costPrice),
   };
+  // Harga modal hanya dikirim oleh Owner (backend menolak bila Admin mengirimnya)
+  if (includeCostPrice) {
+    payload.costPrice = values.costPrice === '' ? null : Number(values.costPrice);
+  }
   for (const key of ['modelImage', 'shortTitle', 'groupSubtitle', 'materialMeta', 'description']) {
     if (values[key].trim()) payload[key] = values[key].trim();
   }
