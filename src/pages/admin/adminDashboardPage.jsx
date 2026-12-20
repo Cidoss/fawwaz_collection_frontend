@@ -1,87 +1,128 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatRupiah } from '../../data/Catalog';
+import { fetchAllProducts, fetchOrderStats, fetchProductStats } from '../../service/api';
+import { PageError, PageLoading } from '../../components/PageAsyncState';
 
-export default function AdminDashboardPage({
-  adminState,
-  customerCount = adminState.customers?.length ?? 0,
-}) {
-  const { products = [], orders = [] } = adminState;
+export default function AdminDashboardPage({ customerCount = 0 }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
 
-  const newOrders = orders.filter((o) => o.status === 'BARU');
-  const completedOrders = orders.filter((o) => o.status === 'SELESAI');
-  const totalRevenue = completedOrders.reduce(
-    (sum, o) => sum + ((o.subtotal || 0) - (o.discount || 0)),
-    0
-  );
-  const totalUnitsSold = completedOrders.reduce(
-    (sum, o) => sum + o.items.reduce((s, item) => s + item.quantity, 0),
-    0
-  );
-  const totalUnallocated = products.reduce((sum, p) => sum + (p.unallocated || 0), 0);
-  const activeRecommended = products.filter((p) => p.isRecommended && p.status === 'PUBLISHED');
+  const loadDashboard = useCallback(async () => {
+    setError('');
+    try {
+      const [productStats, orderStats, products] = await Promise.all([
+        fetchProductStats(),
+        fetchOrderStats(),
+        fetchAllProducts('PUBLISHED'),
+      ]);
+      setData({
+        productStats,
+        orderStats,
+        recommended: products.filter((p) => p.isRecommended),
+      });
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  if (error) return <PageError title="Gagal Memuat Ringkasan" error={error} onRetry={loadDashboard} />;
+  if (!data) return <PageLoading message="Memuat ringkasan toko..." />;
+
+  const { productStats, orderStats, recommended } = data;
 
   const cards = [
-    { label: 'Omzet Produk (Selesai)', value: formatRupiah(totalRevenue) },
-    { label: 'Pesanan Baru', value: `${newOrders.length} pesanan` },
-    { label: 'Unit Terjual', value: `${totalUnitsSold} unit` },
+    { label: 'Omzet Produk (Selesai)', value: formatRupiah(orderStats.productRevenue) },
+    { label: 'Pesanan Baru', value: `${orderStats.newOrders} pesanan`, to: '/admin/pesanan' },
+    { label: 'Unit Terjual', value: `${orderStats.unitsSold} unit` },
     { label: 'Pelanggan Terdaftar', value: `${customerCount} akun` },
   ];
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map((card) => (
-          <section
-            key={card.label}
-            className="rounded-3xl bg-bg-surface border border-border-subtle p-5 space-y-2"
-          >
-            <h2 className="text-xs font-medium text-text-secondary">{card.label}</h2>
-            <p className="font-sans text-2xl font-semibold text-text-primary">{card.value}</p>
-          </section>
-        ))}
+        {cards.map((card) => {
+          const content = (
+            <>
+              <h2 className="text-xs font-medium text-text-secondary">{card.label}</h2>
+              <p className="font-sans text-2xl font-semibold text-text-primary">{card.value}</p>
+            </>
+          );
+          const className = 'rounded-3xl bg-bg-surface border border-border-subtle p-5 space-y-2 block';
+          return card.to ? (
+            <Link key={card.label} to={card.to} className={`${className} hover:border-brand-primary`}>
+              {content}
+            </Link>
+          ) : (
+            <section key={card.label} className={className}>
+              {content}
+            </section>
+          );
+        })}
       </div>
 
-      {(orders.length === 0 || customerCount === 0) && (
-        <div role="status" className="space-y-1 text-xs text-text-secondary">
-          {orders.length === 0 && <p>Belum ada pesanan yang tercatat.</p>}
-          {customerCount === 0 && <p>Belum ada pelanggan terdaftar.</p>}
-        </div>
+      {orderStats.totalOrders === 0 && (
+        <p role="status" className="text-xs text-text-secondary">
+          Belum ada pesanan yang tercatat.
+        </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-3xl bg-bg-surface border border-border-subtle p-6 space-y-3">
-          <h2 className="font-display text-2xl text-text-primary">Alokasi Stok</h2>
-          {products.length === 0 ? (
-            <p role="status" className="text-sm text-text-secondary">
-              Belum ada varian produk untuk dialokasikan.
-            </p>
-          ) : (
-            <p className="text-sm text-text-secondary">
-              Saat ini terdapat <strong>{products.length} varian</strong> dengan{' '}
-              <strong>{totalUnallocated} unit</strong> belum dialokasikan ke ukuran S–XXL.
-            </p>
+          <h2 className="font-display text-2xl text-text-primary">Katalog &amp; Stok</h2>
+          <p className="text-sm text-text-secondary">
+            <strong>{productStats.totalProducts} varian</strong> ({productStats.byStatus.PUBLISHED}{' '}
+            terbit) dengan total <strong>{productStats.totalStock} unit</strong>.{' '}
+            <strong>{productStats.totalUnallocated} unit</strong> belum dialokasikan ke ukuran S–XXL.
+          </p>
+
+          {productStats.lowStock.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold text-red-700">Stok menipis:</p>
+              <ul className="space-y-1 text-xs text-text-primary">
+                {productStats.lowStock.slice(0, 5).map((item) => (
+                  <li key={`${item.variantId}-${item.size}`} className="truncate">
+                    {item.name} · ukuran {item.size}: <strong>{item.quantity}</strong> pcs
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
-          <Link
-            to="/admin/stok"
-            className="inline-flex h-11 px-6 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium items-center"
-          >
-            Buka Matriks Stok
-          </Link>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              to="/admin/stok"
+              className="inline-flex h-11 px-6 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-medium items-center"
+            >
+              Buka Matriks Stok
+            </Link>
+            <Link
+              to="/admin/produk"
+              className="inline-flex h-11 px-6 rounded-full border border-border-subtle text-xs font-medium items-center"
+            >
+              Kelola Produk
+            </Link>
+          </div>
         </div>
 
         <div className="rounded-3xl bg-bg-surface border border-border-subtle p-6 space-y-3">
           <h2 className="font-display text-2xl text-text-primary">Rekomendasi Harian</h2>
           <p className="text-sm text-text-secondary">
-            Etalase menampilkan maksimal 5 varian terbit berlabel <strong>Pilihan Toko</strong>.
-            Saat ini dipilih: <strong>{activeRecommended.length} varian</strong>.
+            Etalase menampilkan maksimal {productStats.maxRecommended} varian terbit berlabel{' '}
+            <strong>Pilihan Toko</strong>. Saat ini dipilih:{' '}
+            <strong>{productStats.recommendedPublished} varian</strong>.
           </p>
-          {activeRecommended.length === 0 ? (
+          {recommended.length === 0 ? (
             <p role="status" className="text-xs text-text-secondary">
               Belum ada produk rekomendasi yang terbit.
             </p>
           ) : (
             <ul className="space-y-1.5 text-xs text-text-primary">
-              {activeRecommended.slice(0, 5).map((item) => (
+              {recommended.map((item) => (
                 <li key={item.id} className="truncate">
                   {item.name} ({formatRupiah(item.price)})
                 </li>

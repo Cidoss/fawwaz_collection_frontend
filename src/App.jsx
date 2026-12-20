@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -9,13 +9,9 @@ import {
 } from 'react-router-dom';
 
 // Data & Store
-import {
-  ADMIN_DEMO_ACCOUNTS,
-  loadAdminState,
-  saveAdminState,
-  resetAdminState,
-  allocateSkuStock,
-} from './service/adminStore';
+import { ADMIN_DEMO_ACCOUNTS, loadAdminSession, saveAdminSession } from './service/adminStore';
+import { fetchProducts } from './service/api';
+import { getAddableQuantity, getSizeStock } from './utils/stock';
 
 // Layout Pelanggan
 import HeaderNavbar from './components/layout/HeaderNavbar';
@@ -41,12 +37,16 @@ import InfoPage from './pages/InfoPage';
 import AdminLayout from './components/admin/adminLayout';
 import AdminDashboardPage from './pages/admin/adminDashboardPage';
 import AdminStockPage from './pages/admin/adminStockPage';
+import AdminProductsPage from './pages/admin/adminProductsPage';
+import AdminOrdersPage from './pages/admin/adminOrdersPage';
 
 function StoreLayout({
   cartCount,
   favoriteCount,
   currentUser,
   onRequestLogin,
+  catalogError,
+  onRetryCatalog,
   children,
 }) {
   return (
@@ -57,6 +57,20 @@ function StoreLayout({
         currentUser={currentUser}
         onRequestLogin={onRequestLogin}
       />
+      {catalogError && (
+        <div role="alert" className="bg-red-50 border-b border-red-200">
+          <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-red-800">
+            <span>{catalogError}</span>
+            <button
+              type="button"
+              onClick={onRetryCatalog}
+              className="self-start sm:self-auto h-9 px-4 rounded-full border border-red-300 font-medium hover:bg-red-100"
+            >
+              Muat ulang data toko
+            </button>
+          </div>
+        </div>
+      )}
       <main className="flex-1">{children}</main>
       <Footer />
     </div>
@@ -67,8 +81,28 @@ function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Sumber data admin dan etalase pelanggan
-  const [adminState, setAdminState] = useState(() => loadAdminState());
+  // Sesi pengelola (simulasi login, JWT menyusul di Tugas 11)
+  const [adminUser, setAdminUser] = useState(() => loadAdminSession());
+  // true setelah admin menekan Keluar, agar tidak dialihkan ke popup login
+  const [adminLoggedOut, setAdminLoggedOut] = useState(false);
+
+  // Katalog publik diambil dari backend (hanya produk PUBLISHED)
+  const [publicCatalog, setPublicCatalog] = useState([]);
+  const [catalogError, setCatalogError] = useState('');
+
+  const reloadCatalog = useCallback(async () => {
+    try {
+      const products = await fetchProducts();
+      setPublicCatalog(products);
+      setCatalogError('');
+    } catch (error) {
+      setCatalogError(error.message || 'Data toko gagal dimuat.');
+    }
+  }, []);
+
+  useEffect(() => {
+    reloadCatalog();
+  }, [reloadCatalog]);
 
   // State interaksi pelanggan
   const [favoriteIds, setFavoriteIds] = useState([]);
@@ -88,20 +122,10 @@ function AppContent() {
     ? null
     : authModeOverride || (requiresLogin ? 'login' : null);
 
-  const updateAdminState = (nextState) => {
-    if (nextState.dataError) {
-      setAdminState(nextState);
-      return;
-    }
-    saveAdminState(nextState);
-    setAdminState(nextState);
+  const updateAdminUser = (user) => {
+    saveAdminSession(user);
+    setAdminUser(user);
   };
-
-  // Katalog publik hanya menampilkan varian yang berstatus PUBLISHED
-  const publicCatalog = useMemo(
-    () => adminState.products.filter((item) => item.status === 'PUBLISHED'),
-    [adminState.products]
-  );
 
   const cartCount = useMemo(
     () => cartLines.reduce((sum, item) => sum + item.quantity, 0),
@@ -133,7 +157,8 @@ function AppContent() {
     if (user.role === 'OWNER' || user.role === 'ADMIN') {
       pendingActionRef.current = null;
       pendingPathRef.current = null;
-      updateAdminState({ ...adminState, sessionUser: user });
+      setAdminLoggedOut(false);
+      updateAdminUser(user);
       navigate('/admin', { replace: true });
       return;
     }
@@ -196,7 +221,9 @@ function AppContent() {
     const { variantId, size = 'M', quantity = 1 } = payload;
 
     const addToCart = () => {
-      const product = adminState.products.find((item) => item.id === variantId);
+      // Data produk terbaru dari halaman detail, atau dari katalog yang sudah dimuat
+      const product =
+        payload.product ?? publicCatalog.find((item) => item.id === variantId);
       if (!product) {
         window.alert('Produk tidak ditemukan.');
         return;
@@ -207,13 +234,14 @@ function AppContent() {
         return;
       }
 
-      const quantityInCart = cartLines
-        .filter((line) => line.variantId === variantId)
-        .reduce((sum, line) => sum + line.quantity, 0);
-      const maxStock = product.stock ?? 10;
-
-      if (quantityInCart + quantity > maxStock) {
-        window.alert(`Produk ${product.name} hanya tersisa ${Math.max(0, maxStock - quantityInCart)}.`);
+      // Stok dihitung per ukuran, sama dengan aturan di backend
+      const addable = getAddableQuantity(product, size, cartLines);
+      if (quantity > addable) {
+        window.alert(
+          addable === 0
+            ? `Stok ${product.name} ukuran ${size} sudah habis atau sudah semua di keranjang.`
+            : `Stok ${product.name} ukuran ${size} hanya bisa ditambah ${addable} lagi.`
+        );
         return;
       }
 
@@ -248,17 +276,11 @@ function AppContent() {
       return;
     }
 
-    const product = adminState.products.find((item) => item.id === variantId);
-    const quantityInOtherSizes = cartLines
-      .filter((line) => line.variantId === variantId && line.size !== size)
-      .reduce((sum, line) => sum + line.quantity, 0);
-    const availableForSize = Math.max(
-      0,
-      (product?.stock ?? 10) - quantityInOtherSizes
-    );
+    const product = publicCatalog.find((item) => item.id === variantId);
+    const availableForSize = getSizeStock(product, size);
 
     if (nextQty > availableForSize) {
-      window.alert(`Stok yang tersedia untuk produk ini hanya ${availableForSize}.`);
+      window.alert(`Stok ukuran ${size} yang tersedia untuk produk ini hanya ${availableForSize}.`);
       return;
     }
 
@@ -277,37 +299,20 @@ function AppContent() {
     );
   };
 
-  const handleClearCart = () => {
+  // Pesanan berhasil disimpan: kosongkan keranjang & muat ulang stok etalase
+  const handleOrderCreated = () => {
     setCartLines([]);
+    reloadCatalog();
   };
 
   // --- Handler Admin ---
   const handleAdminLogout = () => {
-    updateAdminState({ ...adminState, sessionUser: null });
-    navigate('/akun');
-  };
-
-  const handleRestoreAdminData = () => {
-    try {
-      setAdminState(resetAdminState());
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Data pengelola gagal dipulihkan.';
-      setAdminState((previous) => ({ ...previous, dataError: message }));
-    }
-  };
-
-  const handleAllocateStock = (variantId, allocations) => {
-    if (adminState.dataError) {
-      throw new Error('Pulihkan data sebelum mengubah stok.');
-    }
-
-    const nextState = allocateSkuStock(adminState, {
-      variantId,
-      allocations,
-      actor: adminState.sessionUser,
-    });
-    updateAdminState(nextState);
+    // Navigasi React Router berjalan sebagai transition (prioritas rendah), jadi
+    // penjaga rute /admin bisa ter-render duluan setelah sesi dihapus. Penanda ini
+    // membuat penjaga mengarahkan ke /akun biasa, bukan membuka popup login.
+    setAdminLoggedOut(true);
+    updateAdminUser(null);
+    navigate('/akun', { replace: true });
   };
 
   // Helper pembungkus layout toko agar kode Route tetap ringkas
@@ -317,6 +322,8 @@ function AppContent() {
       favoriteCount={favoriteIds.length}
       currentUser={currentUser}
       onRequestLogin={handleRequestLogin}
+      catalogError={catalogError}
+      onRetryCatalog={reloadCatalog}
     >
       {element}
     </StoreLayout>
@@ -334,39 +341,39 @@ function AppContent() {
         <Route
           path="/admin/*"
           element={
-            !adminState.sessionUser ? (
-              <Navigate
-                to="/akun?auth=login"
-                state={{ from: location.pathname }}
-                replace
-              />
+            !adminUser ? (
+              adminLoggedOut ? (
+                <Navigate to="/akun" replace />
+              ) : (
+                <Navigate
+                  to="/akun?auth=login"
+                  state={{ from: location.pathname }}
+                  replace
+                />
+              )
             ) : (
               <AdminLayout
                 title="Panel Pengelola"
-                subtitle="Pantau ringkasan toko dan atur alokasi stok per ukuran."
-                currentUser={adminState.sessionUser}
-                dataError={adminState.dataError}
-                onRestoreData={handleRestoreAdminData}
+                subtitle="Kelola produk, stok per ukuran, dan pesanan toko."
+                currentUser={adminUser}
                 onLogout={handleAdminLogout}
               >
                 <Routes>
                   <Route
                     index
-                    element={
-                      <AdminDashboardPage
-                        adminState={adminState}
-                        customerCount={users.length}
-                      />
-                    }
+                    element={<AdminDashboardPage customerCount={users.length} />}
+                  />
+                  <Route
+                    path="produk"
+                    element={<AdminProductsPage onCatalogChanged={reloadCatalog} />}
                   />
                   <Route
                     path="stok"
-                    element={
-                      <AdminStockPage
-                        adminState={adminState}
-                        onAllocateStock={handleAllocateStock}
-                      />
-                    }
+                    element={<AdminStockPage onCatalogChanged={reloadCatalog} />}
+                  />
+                  <Route
+                    path="pesanan"
+                    element={<AdminOrdersPage onCatalogChanged={reloadCatalog} />}
                   />
                   <Route path="*" element={<Navigate to="/admin" replace />} />
                 </Routes>
@@ -380,7 +387,6 @@ function AppContent() {
           path="/"
           element={withStoreLayout(
             <HomePage
-              catalog={publicCatalog}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
             />
@@ -393,7 +399,6 @@ function AppContent() {
           element={withStoreLayout(
             <CatalogPage
               category="wanita"
-              catalog={publicCatalog}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
             />
@@ -417,7 +422,6 @@ function AppContent() {
           path="/produk/:variantId"
           element={withStoreLayout(
             <ProductDetailPage
-              catalog={publicCatalog}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
               onAddToCart={handleAddToCart}
@@ -428,7 +432,6 @@ function AppContent() {
           path="/produk/:variantId/zoom"
           element={withStoreLayout(
             <ProductDetailPage
-              catalog={publicCatalog}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
               onAddToCart={handleAddToCart}
@@ -516,7 +519,7 @@ function AppContent() {
                   catalog={publicCatalog}
                   cartLines={cartLines}
                   currentUser={currentUser}
-                  onClearCart={handleClearCart}
+                  onOrderCreated={handleOrderCreated}
                 />
               )
             ) : (
@@ -544,7 +547,7 @@ function AppContent() {
         <Route
           path="/akun"
           element={
-            adminState.sessionUser ? (
+            adminUser ? (
               <Navigate to="/admin" replace />
             ) : (
               withStoreLayout(

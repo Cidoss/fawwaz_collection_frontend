@@ -3,6 +3,8 @@ import { Link, NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Boxes,
+  Package,
+  ReceiptText,
   LogOut,
   Menu,
   X,
@@ -11,15 +13,15 @@ import {
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Ringkasan', icon: LayoutDashboard, end: true },
+  { to: '/admin/produk', label: 'Produk', icon: Package },
   { to: '/admin/stok', label: 'Matriks Stok', icon: Boxes },
+  { to: '/admin/pesanan', label: 'Pesanan', icon: ReceiptText },
 ];
 
 export default function AdminLayout({
   title,
   subtitle,
   currentUser,
-  dataError,
-  onRestoreData,
   onLogout,
   children,
 }) {
@@ -188,22 +190,6 @@ export default function AdminLayout({
                 {subtitle && <p className="text-sm text-text-secondary mt-1">{subtitle}</p>}
               </div>
             </div>
-
-            {dataError && (
-              <div
-                role="alert"
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-              >
-                <p>{dataError}</p>
-                <button
-                  type="button"
-                  onClick={onRestoreData}
-                  className="min-h-11 px-4 rounded-full border border-red-300 font-medium hover:bg-red-100"
-                >
-                  Pulihkan data
-                </button>
-              </div>
-            )}
 
             {children}
           </main>

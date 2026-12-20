@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { INITIAL_CATALOG } from '../data/Catalog';
 import { CATALOG_GROUP_ORDER } from '../data/StoreContent';
 import { fetchProducts } from '../service/api';
 import { PageError, PageLoading } from '../components/PageAsyncState';
@@ -8,7 +7,6 @@ import ProductGrid from '../components/product/ProductGrid';
 
 export default function CatalogPage({
   category = 'wanita',
-  catalog = INITIAL_CATALOG,
   favoriteIds = [],
   onToggleFavorite = () => {},
 }) {
@@ -20,14 +18,14 @@ export default function CatalogPage({
     setIsLoading(true);
     setError('');
     try {
-      const data = await fetchProducts(catalog);
+      const data = await fetchProducts();
       setProducts(data);
     } catch (err) {
       setError(err.message || 'Gagal memuat daftar koleksi batik.');
     } finally {
       setIsLoading(false);
     }
-  }, [catalog]);
+  }, []);
 
   useEffect(() => {
     loadCatalog();

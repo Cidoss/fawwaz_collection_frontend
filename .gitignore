@@ -25,3 +25,8 @@ dist-ssr
 
 # anti-slope
 .agents/
+
+# Environment
+.env
+.env.*
+!.env.example

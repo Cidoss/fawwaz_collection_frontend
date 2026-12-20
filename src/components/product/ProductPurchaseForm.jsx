@@ -1,27 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { PRODUCT_SIZES } from '../../data/StoreContent';
+import { getFirstAvailableSize, getSellableStock, getSizeStock } from '../../utils/stock';
 
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
-
-export default function ProductPurchaseForm({
-  product,
-  productName,
-  maxStock,
-  onAddToCart = () => {},
-}) {
-  const [selectedSize, setSelectedSize] = useState('M');
+export default function ProductPurchaseForm({ product, onAddToCart = () => {} }) {
+  const [selectedSize, setSelectedSize] = useState(
+    () => getFirstAvailableSize(product) ?? 'M'
+  );
   const [quantity, setQuantity] = useState(1);
   const [stockNotice, setStockNotice] = useState('');
 
-  const resolvedName = productName || product?.name || 'Produk ini';
-  const resolvedStock = maxStock ?? product?.stock ?? 10;
+  const productName = product?.name || 'Produk ini';
+  const sizeStock = getSizeStock(product, selectedSize);
+  const isSoldOut = getSellableStock(product) === 0;
 
-  // Reset ukuran ke 'M' dan jumlah ke 0 setiap berpindah ke produk lain
-  useEffect(() => {
-    setSelectedSize('M');
-    setQuantity(1);
+  const handleSelectSize = (size) => {
+    setSelectedSize(size);
     setStockNotice('');
-  }, [product?.id]);
+    // Jumlah tidak boleh melebihi stok ukuran yang baru dipilih
+    setQuantity((prev) => Math.max(1, Math.min(prev, getSizeStock(product, size) || 1)));
+  };
 
   const handleDecrease = () => {
     setStockNotice('');
@@ -29,8 +28,8 @@ export default function ProductPurchaseForm({
   };
 
   const handleIncrease = () => {
-    if (quantity + 1 > resolvedStock) {
-      setStockNotice(`Produk ${resolvedName} hanya tersisa ${resolvedStock}`);
+    if (quantity + 1 > sizeStock) {
+      setStockNotice(`Stok ${productName} ukuran ${selectedSize} hanya tersisa ${sizeStock}.`);
       return;
     }
     setStockNotice('');
@@ -38,15 +37,11 @@ export default function ProductPurchaseForm({
   };
 
   const handleAddClick = () => {
-    if (resolvedStock < 1) {
-      setStockNotice(`Produk ${resolvedName} sedang tidak tersedia.`);
+    if (sizeStock < 1) {
+      setStockNotice(`Ukuran ${selectedSize} sedang habis. Pilih ukuran lain atau tanya CS.`);
       return;
     }
-    onAddToCart({
-      variantId: product?.id,
-      size: selectedSize,
-      quantity,
-    });
+    onAddToCart({ variantId: product?.id, size: selectedSize, quantity, product });
   };
 
   return (
@@ -63,21 +58,29 @@ export default function ProductPurchaseForm({
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          {SIZES.map((size) => {
+          {PRODUCT_SIZES.map((size) => {
             const isSelected = selectedSize === size;
+            const stock = getSizeStock(product, size);
+            const isEmpty = stock === 0;
             return (
               <button
                 key={size}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => setSelectedSize(size)}
-                className={`w-[60px] h-[48px] rounded-xl text-xs font-semibold border transition-colors ${
+                aria-label={`Ukuran ${size}, ${isEmpty ? 'habis' : `stok ${stock}`}`}
+                onClick={() => handleSelectSize(size)}
+                className={`w-[60px] h-[52px] rounded-xl text-xs font-semibold border transition-colors flex flex-col items-center justify-center leading-tight ${
                   isSelected
                     ? 'bg-text-primary text-white border-text-primary shadow-sm'
-                    : 'bg-white text-text-primary border-border-subtle hover:border-text-primary'
+                    : isEmpty
+                      ? 'bg-bg-surface text-text-secondary border-border-subtle line-through decoration-1'
+                      : 'bg-white text-text-primary border-border-subtle hover:border-text-primary'
                 }`}
               >
-                {size}
+                <span>{size}</span>
+                <span className="text-[9px] font-normal no-underline opacity-80">
+                  {isEmpty ? 'habis' : stock}
+                </span>
               </button>
             );
           })}
@@ -91,7 +94,7 @@ export default function ProductPurchaseForm({
             Jumlah Pembelian
           </span>
           <span className="text-xs text-text-secondary">
-            Stok tersedia: {resolvedStock} pcs
+            Stok ukuran {selectedSize}: {sizeStock} pcs
           </span>
         </div>
 
@@ -101,7 +104,7 @@ export default function ProductPurchaseForm({
             onClick={handleDecrease}
             aria-label="Kurangi jumlah"
             disabled={quantity <= 1}
-            className="w-11 h-11 rounded-full hover:bg-bg-surface flex items-center justify-center text-text-primary transition-colors"
+            className="w-11 h-11 rounded-full hover:bg-bg-surface flex items-center justify-center text-text-primary transition-colors disabled:opacity-40"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
@@ -112,8 +115,8 @@ export default function ProductPurchaseForm({
             type="button"
             onClick={handleIncrease}
             aria-label="Tambah jumlah"
-            disabled={quantity >= resolvedStock}
-            className="w-11 h-11 rounded-full hover:bg-bg-surface flex items-center justify-center text-text-primary transition-colors"
+            disabled={quantity >= sizeStock}
+            className="w-11 h-11 rounded-full hover:bg-bg-surface flex items-center justify-center text-text-primary transition-colors disabled:opacity-40"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -134,16 +137,26 @@ export default function ProductPurchaseForm({
       <button
         type="button"
         onClick={handleAddClick}
-        disabled={resolvedStock < 1}
-        className="w-full h-[54px] rounded-full bg-brand-primary hover:bg-brand-primary-hover active:bg-text-primary text-white text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors"
+        disabled={sizeStock < 1}
+        className="w-full h-[54px] rounded-full bg-brand-primary hover:bg-brand-primary-hover active:bg-text-primary text-white text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-50 disabled:hover:bg-brand-primary"
       >
         <ShoppingBag className="w-4 h-4" />
         <span>
-          {resolvedStock < 1
-            ? 'Stok Habis'
+          {sizeStock < 1
+            ? `Ukuran ${selectedSize} Habis`
             : `Tambah ke Keranjang (${selectedSize} · ${quantity} pcs)`}
         </span>
       </button>
+
+      {isSoldOut && (
+        <p className="text-xs text-text-secondary">
+          Stok semua ukuran sedang disiapkan.{' '}
+          <Link to="/cs" className="text-brand-primary underline">
+            Tanyakan ketersediaan ke CS
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }

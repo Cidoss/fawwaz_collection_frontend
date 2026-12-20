@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Minus, Plus, Trash2 } from 'lucide-react';
 import { INITIAL_CATALOG, formatRupiah } from '../data/Catalog';
+import { getSizeStock } from '../utils/stock';
 
 export default function CartList({
   catalog = INITIAL_CATALOG,
@@ -36,9 +37,9 @@ export default function CartList({
   const handleRemove = onRemoveLine || onRemoveItem || (() => {});
 
   const handleStepQuantity = (product, size, nextQty) => {
-    const maxStock = product.stock ?? 10;
+    const maxStock = getSizeStock(product, size);
     if (nextQty > maxStock) {
-      setStockWarning(`Produk ${product.name} hanya tersisa ${maxStock}`);
+      setStockWarning(`Stok ${product.name} ukuran ${size} hanya tersisa ${maxStock}`);
       return;
     }
     setStockWarning('');
