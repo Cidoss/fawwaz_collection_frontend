@@ -32,6 +32,8 @@ export default function FavoritesList({ items = [], onRemoveFavorite, ownerLabel
               >
                 <img
                   src={product.image}
+                  loading="lazy"
+                  decoding="async"
                   alt={product.name}
                   className="w-full h-full aspect-[5/6] object-cover"
                 />

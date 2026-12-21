@@ -317,9 +317,14 @@ export const INITIAL_CATALOG = [
   },
 ];
 
-export const formatRupiah = (amount) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount);
+const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+});
+
+// input yang bukan angka dianggap 0, biar gak muncul "RpNaN"
+export const formatRupiah = (amount) => {
+  const value = Number(amount);
+  return rupiahFormatter.format(Number.isFinite(value) ? value : 0);
+};

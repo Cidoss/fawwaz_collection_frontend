@@ -129,6 +129,8 @@ export default function ProductDetailPage({
                 >
                   <img
                     src={img}
+                    loading="lazy"
+                    decoding="async"
                     alt={`${product.name} ${i + 1}`}
                     className="w-full h-full object-cover"
                   />

@@ -82,3 +82,23 @@ Login memakai akun pengelola melalui form akun yang sama, lalu otomatis masuk ke
 - Pesan dari backend seperti **429** (terlalu banyak percobaan login) ditampilkan di form login.
 - Tidak ada password atau akun yang ditulis di kode frontend; semua pengecekan dilakukan di backend.
 - React selalu menampilkan data sebagai teks biasa (tanpa `dangerouslySetInnerHTML`), sehingga data dari pengguna tidak bisa dijalankan sebagai script (mitigasi XSS).
+
+---
+
+## Testing & Optimisasi Performa
+
+**Unit test** (Vitest, pola Arrange-Act-Assert), jalankan dengan `npm test`:
+
+| Fungsi | File test | Yang diuji |
+|---|---|---|
+| `getAddableQuantity()` | `src/utils/stock.test.js` | sisa stok yang bisa masuk keranjang, gak pernah minus, data rusak tetap aman |
+| `toProductPayload()` | `src/utils/productForm.test.js` | trim teks, konversi angka, harga modal cuma untuk Owner, field kosong gak dikirim |
+| `formatRupiah()` | `src/data/formatRupiah.test.js` | format ribuan, pembulatan, input bukan angka jadi Rp 0 |
+
+**Optimisasi yang diterapkan:**
+- **Gambar**: logo 6,6 MB diganti WebP 14 KB sesuai ukuran tampil, favicon terpisah, foto besar dikecilkan, dan `loading="lazy"` untuk gambar di bawah layar.
+- **Debounce pencarian**: filter jalan 300 ms setelah berhenti mengetik (`src/hooks/useDebouncedValue.js`).
+- **Muat lebih banyak**: katalog tampil 4 produk per kelompok dan pencarian 8 produk dulu (`src/hooks/useLoadMore.js`).
+- **Code splitting**: halaman selain beranda, termasuk panel admin, baru diunduh saat dibuka (`React.lazy`).
+
+Screenshot hasil test, skor Lighthouse sebelum/sesudah, serta tampilan mobile dan desktop ada di `docs/screenshots`.

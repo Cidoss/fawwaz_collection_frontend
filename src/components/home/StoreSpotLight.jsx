@@ -10,6 +10,8 @@ export default function StoreSpotlight() {
         <div className="lg:col-span-6 relative rounded-[28px] overflow-hidden bg-bg-surface aspect-[16/11]">
           <img
             src="/images/store-interior.webp"
+            loading="lazy"
+            decoding="async"
             alt="Suasana Gerai Fawwaz Collection Thamrin City"
             className="w-full h-full aspect-[16/11] object-cover"
           />

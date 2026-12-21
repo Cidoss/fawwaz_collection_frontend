@@ -92,6 +92,8 @@ export default function CartList({
               <div className="flex items-center gap-4">
                 <img
                   src={product.image}
+                  loading="lazy"
+                  decoding="async"
                   alt={product.name}
                   className="w-20 h-24 aspect-[5/6] rounded-2xl object-cover bg-white shrink-0"
                 />
