@@ -235,6 +235,35 @@ export function updateOrderStatus(id, status, reason) {
   });
 }
 
+// fitur AI (API key cuma ada di backend, frontend cukup kirim token)
+
+/** usulan rekomendasi AI hari ini + sisa kuota */
+export function fetchTodayAiRecommendation() {
+  return request('/ai/recommendations/today');
+}
+
+/** minta usulan dari arahan tren, hasilnya draf MENUNGGU */
+export function requestAiRecommendation(brief) {
+  return request('/ai/recommendations', { method: 'POST', body: { brief } });
+}
+
+/** Pilihan Toko baru berubah setelah ini dipanggil */
+export function approveAiRecommendation(id, productIds) {
+  return request(`/ai/recommendations/${encode(id)}/approve`, {
+    method: 'POST',
+    body: { productIds },
+  });
+}
+
+export function rejectAiRecommendation(id) {
+  return request(`/ai/recommendations/${encode(id)}/reject`, { method: 'POST' });
+}
+
+/** pencari produk pelanggan: profil, saran ukuran, produk yang cocok */
+export function findProductsWithAi(message) {
+  return request('/ai/product-finder', { method: 'POST', body: { message } });
+}
+
 // referensi batik dari Wikipedia
 
 const BATIK_REFERENCE_API =

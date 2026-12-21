@@ -102,3 +102,16 @@ Login memakai akun pengelola melalui form akun yang sama, lalu otomatis masuk ke
 - **Code splitting**: halaman selain beranda, termasuk panel admin, baru diunduh saat dibuka (`React.lazy`).
 
 Screenshot hasil test, skor Lighthouse sebelum/sesudah, serta tampilan mobile dan desktop ada di `docs/screenshots`.
+
+---
+
+## Fitur AI
+
+| Fitur | Siapa | Cara kerja |
+|---|---|---|
+| **Temukan produk yang sesuai dengan dirimu** (beranda) | Pelanggan yang login | Pelanggan menulis tinggi, berat, dan selera. AI membaca profilnya dan memilih produk, backend menghitung ukuran dari tabel ukuran toko. Hasil tidak otomatis masuk keranjang: pelanggan sendiri yang memilih ukuran lalu menekan **Tambah ke keranjang**. |
+| **Rekomendasi AI Hari Ini** (dashboard admin) | Owner & admin | Admin menulis tren yang sedang dilihat, AI mengusulkan produk beserta alasan dan data stok/penjualan aslinya. Admin mencentang produk yang cocok lalu menekan **Setujui**, baru Pilihan Toko di beranda berubah. |
+
+- Frontend tidak menyimpan API key apa pun, cukup memanggil backend dengan token login (`src/service/api.js`).
+- Pesan error dari backend (layanan AI mati, kuota habis, input tidak valid) ditampilkan langsung di kartu.
+- Komponen: `src/components/home/AiProductFinder.jsx` dan `src/components/admin/AiRecommendationCard.jsx`.
