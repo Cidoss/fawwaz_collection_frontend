@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -35,26 +35,26 @@ import Footer from './components/layout/Footer';
 import LoginPopup from './components/loginPopUp';
 import RegisterPopup from './components/RegisterPopUp';
 
-// Halaman Pelanggan
+// Halaman Pelanggan (selain beranda, file halaman baru diunduh saat dibuka)
 import HomePage from './pages/HomePage';
-import CatalogPage from './pages/CatalogPage';
-import CategoryInspirationPage from './pages/CategoryInspirationPage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import SearchPage from './pages/SearchPage';
-import FavoritesPage from './pages/FavoritesPage';
-import CartPage from './pages/CartPage';
-import OrderSummaryPage from './pages/OrderSummaryPage';
-import CheckoutPage from './pages/CheckoutPage';
-import CSPage from './pages/CSPage';
-import LoginPage from './pages/LoginPage';
-import InfoPage from './pages/InfoPage';
+const CatalogPage = lazy(() => import('./pages/CatalogPage'));
+const CategoryInspirationPage = lazy(() => import('./pages/CategoryInspirationPage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const OrderSummaryPage = lazy(() => import('./pages/OrderSummaryPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const CSPage = lazy(() => import('./pages/CSPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const InfoPage = lazy(() => import('./pages/InfoPage'));
 
 // Layout & Halaman Admin
-import AdminLayout from './components/admin/adminLayout';
-import AdminDashboardPage from './pages/admin/adminDashboardPage';
-import AdminStockPage from './pages/admin/adminStockPage';
-import AdminProductsPage from './pages/admin/adminProductsPage';
-import AdminOrdersPage from './pages/admin/adminOrdersPage';
+const AdminLayout = lazy(() => import('./components/admin/adminLayout'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/adminDashboardPage'));
+const AdminStockPage = lazy(() => import('./pages/admin/adminStockPage'));
+const AdminProductsPage = lazy(() => import('./pages/admin/adminProductsPage'));
+const AdminOrdersPage = lazy(() => import('./pages/admin/adminOrdersPage'));
 
 function StoreLayout({
   cartCount,
@@ -87,7 +87,9 @@ function StoreLayout({
           </div>
         </div>
       )}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <Suspense fallback={<PageLoading />}>{children}</Suspense>
+      </main>
       <Footer />
     </div>
   );
@@ -419,37 +421,41 @@ function AppContent() {
                 />
               )
             ) : (
-              <AdminLayout
-                title="Panel Pengelola"
-                subtitle="Kelola produk, stok per ukuran, dan pesanan toko."
-                currentUser={adminUser}
-                onLogout={handleAdminLogout}
-              >
-                <Routes>
-                  <Route
-                    index
-                    element={<AdminDashboardPage />}
-                  />
-                  <Route
-                    path="produk"
-                    element={
-                      <AdminProductsPage
-                        currentUser={adminUser}
-                        onCatalogChanged={reloadCatalog}
+              <Suspense fallback={<PageLoading message="Memuat panel..." />}>
+                <AdminLayout
+                  title="Panel Pengelola"
+                  subtitle="Kelola produk, stok per ukuran, dan pesanan toko."
+                  currentUser={adminUser}
+                  onLogout={handleAdminLogout}
+                >
+                  <Suspense fallback={<PageLoading />}>
+                    <Routes>
+                      <Route
+                        index
+                        element={<AdminDashboardPage />}
                       />
-                    }
-                  />
-                  <Route
-                    path="stok"
-                    element={<AdminStockPage onCatalogChanged={reloadCatalog} />}
-                  />
-                  <Route
-                    path="pesanan"
-                    element={<AdminOrdersPage onCatalogChanged={reloadCatalog} />}
-                  />
-                  <Route path="*" element={<Navigate to="/admin" replace />} />
-                </Routes>
-              </AdminLayout>
+                      <Route
+                        path="produk"
+                        element={
+                          <AdminProductsPage
+                            currentUser={adminUser}
+                            onCatalogChanged={reloadCatalog}
+                          />
+                        }
+                      />
+                      <Route
+                        path="stok"
+                        element={<AdminStockPage onCatalogChanged={reloadCatalog} />}
+                      />
+                      <Route
+                        path="pesanan"
+                        element={<AdminOrdersPage onCatalogChanged={reloadCatalog} />}
+                      />
+                      <Route path="*" element={<Navigate to="/admin" replace />} />
+                    </Routes>
+                  </Suspense>
+                </AdminLayout>
+              </Suspense>
             )
           }
         />

@@ -2,6 +2,11 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { INITIAL_CATALOG } from '../data/Catalog';
 import ProductGrid from '../components/product/ProductGrid';
+import LoadMoreButton from '../components/product/LoadMoreButton';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { useLoadMore } from '../hooks/useLoadMore';
+
+const PRODUCTS_PER_PAGE = 8;
 
 export default function SearchPage({
   catalog = INITIAL_CATALOG,
@@ -9,9 +14,11 @@ export default function SearchPage({
   onToggleFavorite = () => {},
 }) {
   const [query, setQuery] = useState('');
+  // filter baru jalan 300 ms setelah berhenti ngetik, bukan tiap huruf
+  const debouncedQuery = useDebouncedValue(query, 300);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     if (!q) return catalog;
     return catalog.filter(
       (item) =>
@@ -19,7 +26,13 @@ export default function SearchPage({
         item.motifSubtitle.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q)
     );
-  }, [catalog, query]);
+  }, [catalog, debouncedQuery]);
+
+  const { visibleItems, total, hasMore, loadMore } = useLoadMore(
+    results,
+    PRODUCTS_PER_PAGE,
+    debouncedQuery
+  );
 
   return (
     <div className="max-w-container mx-auto px-5 md:px-10 lg:px-[72px] py-12 space-y-8">
@@ -72,11 +85,17 @@ export default function SearchPage({
           </button>
         </div>
       ) : (
-        <ProductGrid
-          products={results}
-          favoriteIds={favoriteIds}
-          onToggleFavorite={onToggleFavorite}
-        />
+        <div className="space-y-8">
+          <ProductGrid
+            products={visibleItems}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={onToggleFavorite}
+            showGroupHeadings={false}
+          />
+          {hasMore && (
+            <LoadMoreButton shown={visibleItems.length} total={total} onClick={loadMore} />
+          )}
+        </div>
       )}
     </div>
   );

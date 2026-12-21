@@ -35,6 +35,8 @@ export default function ConsultationPanel({
         <div className="rounded-[28px] overflow-hidden aspect-[16/6.5] bg-bg-surface border border-border-subtle">
           <img
             src="/images/store-interior.webp"
+            loading="lazy"
+            decoding="async"
             alt="Suasana Gerai Fawwaz Collection"
             className="w-full h-full aspect-[16/6.5] object-cover"
           />

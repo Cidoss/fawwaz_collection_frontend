@@ -22,6 +22,8 @@ export default function CategoryTiles({ categories = HOME_CATEGORIES }) {
           >
             <img
               src={cat.image}
+              loading="lazy"
+              decoding="async"
               alt={cat.title}
               className="w-full h-full aspect-[3/3.6] object-cover group-hover:scale-105 transition-transform duration-500"
             />

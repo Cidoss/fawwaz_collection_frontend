@@ -39,10 +39,10 @@ export default function HeaderNavbar({
         {/* Brand Logo + Store Location */}
         <Link to="/" className="flex flex-col items-start">
           <img
-            src="/images/Logo.png"
+            src="/images/logo.webp"
             alt="Fawwaz Collection"
-            width={3254}
-            height={1216}
+            width={257}
+            height={96}
             className="w-14 h-8 sm:w-auto sm:h-12 object-contain mix-blend-multiply"
           />
           <span className="text-[10px] text-text-secondary mt-0.5 hidden sm:block">

@@ -4,6 +4,38 @@ import { CATALOG_GROUP_ORDER } from '../data/StoreContent';
 import { fetchProducts } from '../service/api';
 import { PageError, PageLoading } from '../components/PageAsyncState';
 import ProductGrid from '../components/product/ProductGrid';
+import LoadMoreButton from '../components/product/LoadMoreButton';
+import { useLoadMore } from '../hooks/useLoadMore';
+
+const PRODUCTS_PER_GROUP = 4;
+
+// tiap kelompok punya hitungan "muat lebih banyak" sendiri
+function CatalogGroupSection({ group, favoriteIds, onToggleFavorite }) {
+  const { visibleItems, total, hasMore, loadMore } = useLoadMore(group.items, PRODUCTS_PER_GROUP);
+
+  return (
+    <section className="space-y-5">
+      <div className="border-b border-border-subtle pb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl sm:text-[28px] text-text-primary">
+          {group.groupName}
+        </h2>
+        <span className="text-xs text-text-secondary">
+          {group.items[0]?.groupSubtitle || `${total} pilihan warna dan motif`}
+        </span>
+      </div>
+
+      <ProductGrid
+        products={visibleItems}
+        favoriteIds={favoriteIds}
+        onToggleFavorite={onToggleFavorite}
+        showGroupHeadings={false}
+      />
+      {hasMore && (
+        <LoadMoreButton shown={visibleItems.length} total={total} onClick={loadMore} />
+      )}
+    </section>
+  );
+}
 
 export default function CatalogPage({
   category = 'wanita',
@@ -93,24 +125,12 @@ export default function CatalogPage({
       ) : (
         <div className="space-y-14">
           {groupedCatalog.map((group) => (
-            <section key={group.groupName} className="space-y-5">
-              <div className="border-b border-border-subtle pb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-2xl sm:text-[28px] text-text-primary">
-                  {group.groupName}
-                </h2>
-                <span className="text-xs text-text-secondary">
-                  {group.items[0]?.groupSubtitle ||
-                    `${group.items.length} pilihan warna dan motif`}
-                </span>
-              </div>
-
-              <ProductGrid
-                products={group.items}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={onToggleFavorite}
-                showGroupHeadings={false}
-              />
-            </section>
+            <CatalogGroupSection
+              key={group.groupName}
+              group={group}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={onToggleFavorite}
+            />
           ))}
         </div>
       )}
