@@ -9,10 +9,14 @@ import RecomendationSection from '../components/RecomendationSection';
 import CategoryTiles from '../components/home/categoryTiles';
 import StoreSpotLight from '../components/home/StoreSpotLight';
 import BatikReferences from '../components/home/BatikReferences';
+import AiProductFinder from '../components/home/AiProductFinder';
 
 export default function HomePage({
   favoriteIds = [],
   onToggleFavorite = () => {},
+  isLoggedIn = false,
+  onRequestLogin = () => {},
+  onAddToCart = () => {},
 }) {
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -113,6 +117,12 @@ export default function HomePage({
 
       <HomeHero />
       <TrustBar />
+
+      <AiProductFinder
+        isLoggedIn={isLoggedIn}
+        onRequestLogin={onRequestLogin}
+        onAddToCart={onAddToCart}
+      />
 
       <RecomendationSection
         products={recommendedProducts.length > 0 ? recommendedProducts : products}

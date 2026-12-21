@@ -8,6 +8,7 @@ import {
   fetchUsers,
 } from '../../service/api';
 import { PageError, PageLoading } from '../../components/PageAsyncState';
+import AiRecommendationCard from '../../components/admin/AiRecommendationCard';
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState(null);
@@ -77,6 +78,9 @@ export default function AdminDashboardPage() {
           Belum ada pesanan yang tercatat.
         </p>
       )}
+
+      {/* Pilihan Toko di kartu bawah ikut dimuat ulang setelah usulan AI disetujui */}
+      <AiRecommendationCard onApproved={loadDashboard} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-3xl bg-bg-surface border border-border-subtle p-6 space-y-3">

@@ -467,6 +467,9 @@ function AppContent() {
             <HomePage
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
+              isLoggedIn={Boolean(authUser)}
+              onRequestLogin={() => handleRequestLogin()}
+              onAddToCart={handleAddToCart}
             />
           )}
         />
